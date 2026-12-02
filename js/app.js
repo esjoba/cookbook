@@ -27,7 +27,8 @@
     done: new Set(store.get('done', [])),
     dinnerAt: store.get('dinnerAt', ''),
     basket: store.get('basket', []),   // ingredients added with + on recipe pages
-    pocket: null,                      // open widget view: 'ing' | 'shop' | null
+    pocket: false,                     // widget panel open?
+    pocketTab: 'ing',                  // 'ing' (this recipe) | 'shop' (shopping list)
     mood: new Set(),
     maxTime: 'any',
     servings: {}
@@ -389,8 +390,7 @@
     if (!m) return notFound();
     var sched = scheduleFor(m.items);
     var isCurrent = state.dinner.menuId === id;
-    return '<a class="back" href="#/">← Home</a>' +
-      '<header class="page-head"><div class="eyebrow">Menu</div><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.intro) + '</p>' +
+    return '<header class="page-head"><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.intro) + '</p>' +
       '<div class="facts">' +
       fact('Dishes', m.items.length) + fact('Total', fmtMin(sched.total)) + fact('Hands-on', fmtMin(sched.handsOn)) +
       '</div>' +
@@ -442,30 +442,62 @@
     }).join('');
   }
 
-  // The widget at the top of a recipe: this recipe's ingredients, or the shopping list
-  function pocket(r, f) {
-    var n = state.basket.length;
-    var body = '';
-    if (state.pocket === 'ing') {
-      body = '<ul class="pocket-list">' + ingredientRows(r, f, false) + '</ul>';
-    } else if (state.pocket === 'shop') {
-      var groups = {};
-      state.basket.forEach(function (b) { (groups[b.recipe] = groups[b.recipe] || []).push(b); });
-      body = n ? Object.keys(groups).map(function (rid) {
-        var rec = recipeById[rid];
-        return '<div class="pocket-group"><h3>' + esc(rec ? rec.name : rid) + '</h3><ul class="pocket-list">' + groups[rid].map(function (b) {
-          return '<li><span class="n">' + esc(b.text) + '</span><button class="x" data-act="basket-remove" data-key="' + esc(b.k) + '" aria-label="Remove ' + esc(b.text) + '">×</button></li>';
-        }).join('') + '</ul></div>';
-      }).join('') +
-        '<div class="pocket-actions"><button class="btn small primary" data-act="basket-copy">Copy</button><button class="btn small ghost" data-act="basket-clear">Clear</button></div>'
-        : '<p class="muted small">Tap + next to an ingredient to add it here.</p>';
+  // Header widget: a basket icon that opens this recipe's ingredients or the shopping list
+  var pocketEl = document.getElementById('pocket');
+  var BASKET_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M4 9h16l-1.5 10.5a1.5 1.5 0 0 1-1.5 1.3H7a1.5 1.5 0 0 1-1.5-1.3L4 9z"/><path d="M8.5 9 11 3.5M15.5 9 13 3.5"/><path d="M9.5 13v4M14.5 13v4"/></svg>';
+
+  function currentRecipe() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/');
+    return parts[0] === 'recipes' && recipeById[parts[1]] ? recipeById[parts[1]] : null;
+  }
+  function shoppingBody() {
+    if (!state.basket.length) return '<p class="muted small pocket-empty">Tap + next to an ingredient to add it here.</p>';
+    var groups = {}, order = [];
+    state.basket.forEach(function (b) { if (!groups[b.recipe]) { groups[b.recipe] = []; order.push(b.recipe); } groups[b.recipe].push(b); });
+    return order.map(function (rid) {
+      var rec = recipeById[rid];
+      return '<div class="pocket-group"><h3>' + esc(rec ? rec.name : rid) + '</h3><ul class="pocket-list">' + groups[rid].map(function (b) {
+        return '<li><span class="n">' + esc(b.text) + '</span><button class="x" data-act="basket-remove" data-key="' + esc(b.k) + '" aria-label="Remove ' + esc(b.text) + '">×</button></li>';
+      }).join('') + '</ul></div>';
+    }).join('') +
+      '<div class="pocket-actions"><button class="btn small primary" data-act="basket-copy">Copy</button><button class="btn small ghost" data-act="basket-clear">Clear</button></div>';
+  }
+  function renderPocket() {
+    var r = currentRecipe(), n = state.basket.length;
+    if (!r && state.pocketTab === 'ing') state.pocketTab = 'shop';
+    var panel = '';
+    if (state.pocket) {
+      var tabs = r
+        ? '<div class="pocket-tabs" role="tablist">' +
+          '<button role="tab" data-act="pocket-tab" data-key="ing" aria-selected="' + (state.pocketTab === 'ing') + '">Ingredients</button>' +
+          '<button role="tab" data-act="pocket-tab" data-key="shop" aria-selected="' + (state.pocketTab === 'shop') + '">Shopping list' + (n ? '<sup>' + n + '</sup>' : '') + '</button></div>'
+        : '<div class="pocket-tabs"><span class="pocket-title">Shopping list</span></div>';
+      var body = state.pocketTab === 'ing' && r
+        ? '<ul class="pocket-list">' + ingredientRows(r, factorOf(r, recipeServings(r)), false) + '</ul>'
+        : shoppingBody();
+      panel = '<div class="pocket-panel" role="dialog" aria-label="' + (r ? 'Ingredients and shopping list' : 'Shopping list') + '">' + tabs + '<div class="pocket-body">' + body + '</div></div>';
     }
-    return '<div class="pocket-bar"><div class="pocket">' +
-      '<div class="pocket-toggle" role="group" aria-label="Recipe widget">' +
-      '<button data-act="pocket" data-key="ing" aria-expanded="' + (state.pocket === 'ing') + '">Ingredients</button>' +
-      '<button data-act="pocket" data-key="shop" aria-expanded="' + (state.pocket === 'shop') + '">Shopping list' + (n ? '<sup>' + n + '</sup>' : '') + '</button>' +
-      '</div>' + (state.pocket ? '<div class="pocket-panel">' + body + '</div>' : '') +
-      '</div></div>';
+    pocketEl.innerHTML = '<button class="pocket-btn" data-act="pocket-toggle" aria-expanded="' + state.pocket + '" aria-label="' +
+      (r ? 'Ingredients and shopping list' : 'Shopping list') + (n ? ', ' + n + ' to buy' : '') + '">' + BASKET_ICON +
+      (n ? '<span class="badge">' + n + '</span>' : '') + '</button>' + panel;
+  }
+  function openPocket() { state.pocket = true; state.pocketTab = currentRecipe() ? 'ing' : 'shop'; renderPocket(); }
+  function closePocket() { if (state.pocket) { state.pocket = false; renderPocket(); } }
+  // keep the + buttons on the page in step with the basket, without redrawing the page
+  function syncPlus() {
+    app.querySelectorAll('button.plus').forEach(function (b) {
+      var rec = recipeById[b.getAttribute('data-id')], k = basketKey(rec, +b.getAttribute('data-i')), on = inBasket(k);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : '+';
+    });
+  }
+  function basketText() {
+    var lines = ['Shopping list'], seen = {};
+    state.basket.forEach(function (b) {
+      if (!seen[b.recipe]) { seen[b.recipe] = 1; lines.push('', (recipeById[b.recipe] || {}).name || b.recipe); }
+      lines.push('- ' + b.text);
+    });
+    return lines.join('\n');
   }
 
   function pageRecipe(id, tab) {
@@ -478,22 +510,24 @@
     var sched = window.buildSchedule([{ recipe: r, servings: servings }], C.equipment);
 
     var counts = { '': r.ingredients.length, steps: r.steps.length, workflow: fmtMin(sched.total) };
-    var tabs = '<nav class="tabs" aria-label="Recipe">' + TABS.map(function (t) {
+    var tabs = '<div class="tab-row"><nav class="tabs" aria-label="Recipe">' + TABS.map(function (t) {
       return '<a href="#/recipes/' + id + (t[0] ? '/' + t[0] : '') + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' +
         t[1] + '<sup>' + counts[t[0]] + '</sup></a>';
-    }).join('') + '</nav>';
+    }).join('') + '</nav>' +
+      '<button class="btn small' + (item ? '' : ' primary') + '" data-act="' + (item ? 'remove' : 'add') + '" data-id="' + id + '">' + (item ? 'In dinner ✓' : 'Add to dinner') + '</button></div>';
 
     var body;
     if (tab === 'steps') {
       var notes = (r.notes || []).map(function (n) { return '<div class="note"><h3>' + esc(n.title) + '</h3><p>' + esc(n.text) + '</p></div>'; }).join('');
-      body = '<ol class="method">' + sched.steps.map(function (s) {
+      var byId = {};
+      sched.steps.forEach(function (s) { byId[s.id] = s; });
+      body = '<ol class="method">' + r.steps.map(function (st) { return byId[st.id]; }).map(function (s) {
         return '<li><div class="head"><b>' + esc(s.title) + '</b><span class="dur">' + s.duration + ' min</span></div>' +
           '<p>' + stepText(r, s.text, f) + '</p></li>';
       }).join('') + '</ol>' +
         (notes ? '<section class="section"><h2>How it works</h2><div class="notes">' + notes + '</div></section>' : '');
     } else if (tab === 'workflow') {
-      body = '<div class="stats">' + stat(fmtMin(sched.total), 'Total') + stat(fmtMin(sched.handsOn), 'Hands-on') +
-        '<span class="spacer"></span><button class="btn' + (item ? '' : ' primary') + '" data-act="' + (item ? 'remove' : 'add') + '" data-id="' + id + '">' + (item ? 'In dinner ✓' : 'Add to dinner') + '</button></div>' +
+      body = '<div class="stats">' + stat(fmtMin(sched.total), 'Total') + stat(fmtMin(sched.handsOn), 'Hands-on') + '</div>' +
         renderScore(sched, null);
     } else {
       body = '<p class="lede recipe-intro">' + esc(r.intro) + '</p>' +
@@ -502,8 +536,7 @@
         '<ul class="ingredients">' + ingredientRows(r, f, true) + '</ul>';
     }
 
-    return pocket(r, f) +
-      '<h1 class="title-xl">' + esc(r.name) + '</h1>' + tabs +
+    return '<header class="page-head"><h1>' + esc(r.name) + '</h1></header>' + tabs +
       '<div class="tab-body">' + body + '</div>' + sourceBlock(r);
   }
 
@@ -735,6 +768,7 @@
     if (page === 'recipes' && recipeById[arg]) document.title = recipeById[arg].name;
     else document.title = titles[page] || 'Cookbook';
     if (keepScroll) window.scrollTo(0, y);
+    renderPocket();
   }
 
   function routeBase() { return location.hash.replace(/^#\/?/, '').split('/').slice(0, 2).join('/'); }
@@ -742,7 +776,7 @@
   window.addEventListener('hashchange', function () {
     scheduleCache = {};
     var base = routeBase(), sameRecipe = base === lastBase && /^recipes\/./.test(base);
-    if (!sameRecipe) state.pocket = null;
+    if (!sameRecipe) state.pocket = false;
     lastBase = base;
     render(sameRecipe);              // switching tabs keeps your place
     if (!sameRecipe) window.scrollTo(0, 0);
@@ -761,12 +795,29 @@
     if (act === 'done') { t.checked ? state.done.add(key) : state.done.delete(key); save(); t.closest('li').classList.toggle('done', t.checked); }
   });
 
-  function closePocket() { if (state.pocket) { state.pocket = null; rerender(); } }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePocket(); });
+  // a tap anywhere outside the widget closes its panel
+  document.addEventListener('click', function (e) { if (state.pocket && !e.target.closest('#pocket')) closePocket(); });
+
+  pocketEl.addEventListener('click', function (e) {
+    e.stopPropagation();   // the panel redraws itself, so don't let the outside-click check see this tap
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act'), key = el.getAttribute('data-key');
+    if (act === 'pocket-toggle') { if (state.pocket) closePocket(); else openPocket(); return; }
+    if (act === 'pocket-tab') { state.pocketTab = key; renderPocket(); return; }
+    if (act === 'basket-copy') {
+      var txt = basketText(), ok = function () { toast('Shopping list copied'); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, function () { fallbackCopy(txt); ok(); });
+      else { fallbackCopy(txt); ok(); }
+      return;
+    }
+    if (act === 'basket-remove') state.basket = state.basket.filter(function (b) { return b.k !== key; });
+    if (act === 'basket-clear') state.basket = [];
+    save(); renderPocket(); syncPlus();
+  });
 
   app.addEventListener('click', function (e) {
-    // a tap outside the widget closes its panel
-    if (state.pocket && !e.target.closest('.pocket')) { closePocket(); return; }
     var el = e.target.closest('[data-act]');
     if (!el || el.tagName === 'INPUT') return;
     var act = el.getAttribute('data-act'), id = el.getAttribute('data-id'), key = el.getAttribute('data-key');
@@ -820,13 +871,11 @@
         window.print(); break;
       case 'blk':
         el.classList.toggle('open'); break;
-      case 'pocket':
-        state.pocket = state.pocket === key ? null : key; rerender(); break;
       case 'basket': {
         var rec = recipeById[id], idx = +el.getAttribute('data-i'), bk = basketKey(rec, idx);
         if (inBasket(bk)) state.basket = state.basket.filter(function (b) { return b.k !== bk; });
         else state.basket.push({ k: bk, recipe: rec.id, text: fmtIng(rec.ingredients[idx], factorOf(rec, recipeServings(rec)), false) });
-        save(); rerender(); break;
+        save(); syncPlus(); renderPocket(); break;
       }
       case 'basket-all': {
         var ra = recipeById[id], fa = factorOf(ra, recipeServings(ra));
@@ -834,23 +883,7 @@
           var k2 = basketKey(ra, i);
           if (!inBasket(k2) && !(C.pantry[ing.key] || {}).staple) state.basket.push({ k: k2, recipe: ra.id, text: fmtIng(ing, fa, false) });
         });
-        save(); toast('Added to your shopping list'); rerender(); break;
-      }
-      case 'basket-remove':
-        state.basket = state.basket.filter(function (b) { return b.k !== key; }); save(); rerender(); break;
-      case 'basket-clear':
-        state.basket = []; save(); rerender(); break;
-      case 'basket-copy': {
-        var lines = ['Shopping list'];
-        var seen = {};
-        state.basket.forEach(function (b) {
-          if (!seen[b.recipe]) { seen[b.recipe] = 1; lines.push('', (recipeById[b.recipe] || {}).name || b.recipe); }
-          lines.push('- ' + b.text);
-        });
-        var txt = lines.join('\n'), ok = function () { toast('Shopping list copied'); };
-        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, function () { fallbackCopy(txt); ok(); });
-        else { fallbackCopy(txt); ok(); }
-        break;
+        save(); syncPlus(); renderPocket(); toast('Added to your shopping list'); break;
       }
     }
   });

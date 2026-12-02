@@ -287,13 +287,14 @@ window.COOKBOOK = {
         { key: 'black pepper', qty: null }
       ],
       steps: [
-        { id: 'preheat', title: 'Preheat oven', text: 'Preheat to 200 °C.', equipment: 'oven', duration: 10, hands: 'none' },
-        { id: 'cut', title: 'Cut the roots', text: 'Peel and cut {carrots} and {beetroot} into chunks. Toss with {oil-roast} and salt.', equipment: 'board', duration: 8, hands: 'full' },
-        { id: 'roast', title: 'Roast', text: 'Roast carrots and beets, 55 min. {za\'atar} on top for the last 5.', equipment: 'oven', duration: 55, hands: 'none', after: ['preheat', 'cut'] },
+        { id: 'preheat', title: 'Preheat oven', text: 'Preheat the oven to 200 °C.', equipment: 'oven', duration: 10, hands: 'none' },
+        { id: 'cut', title: 'Cut the roots', text: 'Peel and cut {carrots} and {beetroot} into chunks. Dress with {oil-roast}, salt and pepper.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'roast', title: 'Roast', text: 'Roast the carrots and beets for 45 min.', equipment: 'oven', duration: 45, hands: 'none', after: ['preheat', 'cut'] },
         { id: 'walnuts', title: 'Toast walnuts', text: '{walnuts}, dry pan, medium, 10 min. Shake every 2 min. Done when fragrant.', equipment: 'pan', duration: 10, hands: 'light', holds: 60 },
-        { id: 'vinaigrette', title: 'Vinaigrette', text: 'Whisk {oil-dress}, {cider vinegar}, {dijon mustard}, {honey}, {shallot} finely chopped, salt and pepper.', equipment: 'board', duration: 5, hands: 'full' },
         { id: 'feta-beans', title: 'Feta & beans', text: 'Crumble {feta}. Drain and rinse {broad beans}.', equipment: 'board', duration: 3, hands: 'full' },
-        { id: 'toss', title: 'Toss the salad', text: 'Toss the warm roast veg with beans, feta and vinaigrette. Walnuts on top.', equipment: 'board', duration: 3, hands: 'full', after: ['roast', 'walnuts', 'vinaigrette', 'feta-beans'], holds: 20 }
+        { id: 'vinaigrette', title: 'Vinaigrette', text: 'Whisk {oil-dress}, {cider vinegar}, {dijon mustard}, {honey}, {shallot} finely chopped, salt and pepper.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'zaatar', title: 'Za\'atar & finish roasting', text: 'Scatter {za\'atar} over the roots and roast 10 min more.', equipment: 'oven', duration: 10, hands: 'none', after: ['roast'] },
+        { id: 'toss', title: 'Toss the salad', text: 'Toss the warm roast veg with beans, feta and vinaigrette. Walnuts on top.', equipment: 'board', duration: 3, hands: 'full', after: ['zaatar', 'walnuts', 'vinaigrette', 'feta-beans'], holds: 20 }
       ],
       notes: [
         { title: 'Big chunks, high heat', text: 'Even-sized chunks finish together. A long roast at 200 °C caramelises the natural sugars in carrots and beets.' },
