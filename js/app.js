@@ -78,7 +78,8 @@
   function qtyValue(q) { return Array.isArray(q) ? q[1] : q; }
   function fmtQty(q, unit, f) {
     if (q == null) return '';
-    var parts = (Array.isArray(q) ? q : [q]).map(function (x) { return fmtNum(roundQty(x * f, unit)); });
+    // only round when scaling; the recipe's own amounts are shown exactly
+    var parts = (Array.isArray(q) ? q : [q]).map(function (x) { return fmtNum(f === 1 ? x : roundQty(x * f, unit)); });
     var n = parts.join('–');
     var max = qtyValue(q) * f;
     var u = unit ? (max > 1 && UNIT_PL[unit] ? UNIT_PL[unit] : unit) : '';
@@ -97,7 +98,7 @@
   }
   function stepText(recipe, text, f) {
     return esc(text).replace(/\{([^}]+)\}/g, function (m, id) {
-      id = id.replace(/&#39;/g, "'");
+      id = id.replace(/&#39;/g, "'").replace(/&amp;/g, '&');
       var ing = recipe.ingredients.filter(function (i) { return (i.id || i.key) === id; })[0];
       return ing ? '<span class="q-inline">' + esc(fmtIng(ing, f)) + '</span>' : m;
     });
@@ -366,7 +367,8 @@
     var added = inDinner(r.id);
     return '<article class="card' + (dim ? ' dim' : '') + '" style="--c:' + colorVar(r) + '">' +
       '<h3><a href="#/recipes/' + r.id + '">' + esc(r.name) + '</a></h3>' +
-      '<div class="meta"><span>' + fmtMin(st.total) + '</span><span>' + fmtMin(st.handsOn) + ' hands-on</span><span>' + servingsLabel(r, r.servings) + '</span></div>' +
+      '<div class="meta"><span>' + fmtMin(st.total) + '</span><span>' + fmtMin(st.handsOn) + ' hands-on</span><span>' + servingsLabel(r, r.servings) + '</span>' +
+      (r.source ? '<span>' + esc(r.source.name) + '</span>' : r.draft ? '<span>Draft</span>' : '') + '</div>' +
       '<p>' + esc(r.intro) + '</p>' + (extra || '') +
       '<div class="actions"><button class="btn small' + (added ? '' : ' primary') + '" data-act="' + (added ? 'remove' : 'add') + '" data-id="' + r.id + '">' +
       (added ? 'In dinner ✓' : 'Add to dinner') + '</button></div>' +
@@ -410,7 +412,22 @@
       '<section class="section two-col"><div><h2 style="margin-bottom:12px">Ingredients</h2><ul class="ingredients">' + ings + '</ul></div>' +
       '<div><h2 style="margin-bottom:4px">Method</h2><ol class="method">' + method + '</ol></div></section>' +
       (notes ? '<section class="section"><h2>How it works</h2><div class="notes">' + notes + '</div></section>' : '') +
-      '<section class="section"><h2>Timeline</h2><p class="muted small" style="margin:-8px 0 14px">Tap a block to read the whole step.</p>' + renderScore(sched, null) + '</section>';
+      '<section class="section"><h2>Timeline</h2><p class="muted small" style="margin:-8px 0 14px">Tap a block to read the whole step.</p>' + renderScore(sched, null) + '</section>' +
+      sourceBlock(r);
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; }
+  }
+  function sourceBlock(r) {
+    if (r.source) {
+      return '<footer class="section source"><span class="k">Original recipe</span>' +
+        '<a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + esc(r.source.name) + ' <span class="muted">· ' + esc(hostOf(r.source.url)) + ' ↗</span></a></footer>';
+    }
+    if (r.draft) {
+      return '<footer class="section source"><span class="k">Draft</span><span class="muted">Written for this cookbook and not cooked from yet. Replace it with your own version when you have one.</span></footer>';
+    }
+    return '';
   }
 
   function pageInspire() {

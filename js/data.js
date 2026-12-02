@@ -3,6 +3,11 @@
 
   Adding a recipe: copy one of the objects in `recipes` and edit it.
 
+  Recipe fields worth knowing
+    source  { name, url } of the original author; shown as a link at the bottom of the recipe
+    draft   true for recipes written for the cookbook that have not been cooked yet
+    notes   "How it works" cards; a note titled "Your changes" records how you adapted the original
+
   Ingredient fields
     id      unique within the recipe, used as {id} inside step text (defaults to key)
     key     what you buy; links pantry, shopping list and inspiration (see `pantry` below)
@@ -30,7 +35,7 @@ window.COOKBOOK = {
     pot:       { label: 'Pot',       count: 2, order: 6 }
   },
 
-  aisles: ['Produce', 'Meat', 'Dairy & chilled', 'Frozen', 'Pantry', 'Spices', 'Other'],
+  aisles: ['Produce', 'Meat', 'Fish', 'Dairy & chilled', 'Frozen', 'Pantry', 'Spices', 'Other'],
 
   // key -> aisle, whether it is a staple most kitchens already have,
   // and the plural used on the shopping list
@@ -58,8 +63,6 @@ window.COOKBOOK = {
     'chickpeas': { aisle: 'Pantry' },
     'walnuts': { aisle: 'Pantry' },
     'tahini': { aisle: 'Pantry' },
-    'bread flour': { aisle: 'Pantry' },
-    'dry yeast': { aisle: 'Pantry' },
     'honey': { aisle: 'Pantry' },
     'dijon mustard': { aisle: 'Pantry' },
     'cider vinegar': { aisle: 'Pantry' },
@@ -71,6 +74,94 @@ window.COOKBOOK = {
     'ground cumin': { aisle: 'Spices' },
     'ground coriander': { aisle: 'Spices' },
     'garlic powder': { aisle: 'Spices' },
+    'onion': { aisle: 'Produce', plural: 'onions' },
+    'red onion': { aisle: 'Produce', plural: 'red onions' },
+    'tomatoes': { aisle: 'Produce' },
+    'green chillies': { aisle: 'Produce' },
+    'fresh coriander': { aisle: 'Produce' },
+    'curry leaves': { aisle: 'Produce' },
+    'ginger': { aisle: 'Produce' },
+    'lemongrass': { aisle: 'Produce' },
+    'galangal': { aisle: 'Produce' },
+    'kaffir lime leaves': { aisle: 'Produce' },
+    'birds eye chillies': { aisle: 'Produce' },
+    'limes': { aisle: 'Produce', plural: 'limes' },
+    'bean sprouts': { aisle: 'Produce' },
+    'potatoes': { aisle: 'Produce' },
+    'zucchini': { aisle: 'Produce', plural: 'zucchinis' },
+    'fresh mint': { aisle: 'Produce' },
+    'baby spinach': { aisle: 'Produce' },
+    'basil': { aisle: 'Produce' },
+    'bananas': { aisle: 'Produce' },
+    'chicken breasts': { aisle: 'Meat' },
+    'salami': { aisle: 'Meat' },
+    'beef chuck': { aisle: 'Meat' },
+    'chicken drumsticks': { aisle: 'Meat' },
+    'white fish': { aisle: 'Fish' },
+    'milk': { aisle: 'Dairy & chilled' },
+    'fresh yeast': { aisle: 'Dairy & chilled' },
+    'eggs': { aisle: 'Dairy & chilled' },
+    'pecorino': { aisle: 'Dairy & chilled' },
+    'ghee': { aisle: 'Dairy & chilled' },
+    'hokkien noodles': { aisle: 'Dairy & chilled' },
+    'tofu puffs': { aisle: 'Dairy & chilled' },
+    'durum flour': { aisle: 'Pantry' },
+    'wheat flour': { aisle: 'Pantry' },
+    'baking powder': { aisle: 'Pantry' },
+    'seeds & oats': { aisle: 'Pantry' },
+    'wholemeal flour': { aisle: 'Pantry' },
+    'sun-dried tomatoes': { aisle: 'Pantry' },
+    'gochujang': { aisle: 'Pantry' },
+    'rigatoni': { aisle: 'Pantry' },
+    'tomato paste': { aisle: 'Pantry' },
+    'risoni': { aisle: 'Pantry' },
+    'chicken stock': { aisle: 'Pantry' },
+    'ginger garlic paste': { aisle: 'Pantry' },
+    'mustard oil': { aisle: 'Pantry' },
+    'cashews': { aisle: 'Pantry' },
+    'passata': { aisle: 'Pantry' },
+    'coconut milk': { aisle: 'Pantry' },
+    'tamarind': { aisle: 'Pantry' },
+    'desiccated coconut': { aisle: 'Pantry' },
+    'brown sugar': { aisle: 'Pantry' },
+    'laksa paste': { aisle: 'Pantry' },
+    'fish sauce': { aisle: 'Pantry' },
+    'rice vermicelli': { aisle: 'Pantry' },
+    'soy sauce': { aisle: 'Pantry' },
+    'chilli paste': { aisle: 'Pantry' },
+    'crispy shallots': { aisle: 'Pantry' },
+    'butter beans': { aisle: 'Pantry' },
+    'wholegrain mustard': { aisle: 'Pantry' },
+    'sesame seeds': { aisle: 'Pantry' },
+    'black vinegar': { aisle: 'Pantry' },
+    'chilli crisp': { aisle: 'Pantry' },
+    'dried chillies': { aisle: 'Pantry' },
+    'tonka bean': { aisle: 'Spices' },
+    'cinnamon': { aisle: 'Spices' },
+    'paprika': { aisle: 'Spices' },
+    'dried sage': { aisle: 'Spices' },
+    'kashmiri chilli powder': { aisle: 'Spices' },
+    'turmeric': { aisle: 'Spices' },
+    'garam masala': { aisle: 'Spices' },
+    'kasuri methi': { aisle: 'Spices' },
+    'cardamom pods': { aisle: 'Spices' },
+    'cumin seeds': { aisle: 'Spices' },
+    'bay leaves': { aisle: 'Spices' },
+    'black mustard seeds': { aisle: 'Spices' },
+    'cardamom': { aisle: 'Spices' },
+    'ground cloves': { aisle: 'Spices' },
+    'chilli powder': { aisle: 'Spices' },
+    'cinnamon stick': { aisle: 'Spices' },
+    'star anise': { aisle: 'Spices' },
+    'onion powder': { aisle: 'Spices' },
+    'dried thyme': { aisle: 'Spices' },
+    'cayenne': { aisle: 'Spices' },
+    'allspice': { aisle: 'Spices' },
+    'nutmeg': { aisle: 'Spices' },
+    'ajwain seeds': { aisle: 'Spices' },
+    'coriander seeds': { aisle: 'Spices' },
+    'amchur': { aisle: 'Spices' },
+    'asafoetida': { aisle: 'Spices' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -92,6 +183,18 @@ window.COOKBOOK = {
         { id: 'baba-ganoush', servings: 4 },
         { id: 'tzatziki', servings: 4 },
         { id: 'chili-mayo', servings: 4 }
+      ]
+    },
+    {
+      id: 'curry-night',
+      name: 'Curry night',
+      intro: 'Chicken tikka masala and a South Indian eggplant curry, with naan from the pan and a sharp smacked cucumber salad.',
+      tags: ['curry', 'sharing', 'weekend'],
+      items: [
+        { id: 'tikka-masala', servings: 6 },
+        { id: 'eggplant-curry', servings: 4 },
+        { id: 'naan', servings: 4 },
+        { id: 'smacked-cucumber', servings: 4 }
       ]
     },
     {
@@ -195,34 +298,39 @@ window.COOKBOOK = {
       servings: 4,
       yields: '8 pitas',
       tags: ['pita', 'bread', 'baking', 'weekend'],
-      intro: 'Soft pocket breads baked on a screaming-hot tray. Most of the time is the dough rising on its own.',
+      intro: 'Soft pocket breads with a little durum for bite. Pressed out by hand, never rolled, so they puff up hollow in a hot oven.',
+      source: { name: 'Arla', url: 'https://www.arla.dk/opskrifter/pitabrod/' },
       ingredients: [
-        { key: 'bread flour', qty: 500, unit: 'g', name: 'flour' },
-        { key: 'dry yeast', qty: 1, unit: 'sachet', note: '7 g' },
-        { key: 'sugar', qty: 1, unit: 'tsp' },
-        { key: 'salt', qty: 1.5, unit: 'tsp' },
-        { key: 'water', qty: 3, unit: 'dl', name: 'lukewarm water' },
-        { key: 'olive oil', qty: 2, unit: 'tbsp' }
+        { key: 'milk', qty: 1.5, unit: 'dl' },
+        { key: 'water', qty: 1.5, unit: 'dl' },
+        { key: 'fresh yeast', qty: 25, unit: 'g' },
+        { key: 'sugar', qty: 0.5, unit: 'tsp' },
+        { key: 'salt', qty: 0.5, unit: 'tsp', name: 'coarse salt' },
+        { key: 'durum flour', qty: 90, unit: 'g' },
+        { key: 'wheat flour', qty: 345, unit: 'g' }
       ],
       steps: [
-        { id: 'dough', title: 'Make the dough', text: 'Stir {water}, {dry yeast} and {sugar}. Add {bread flour}, {salt} and {olive oil}. Knead 8 min until smooth and springy.', equipment: 'board', duration: 12, hands: 'full' },
-        { id: 'rise', title: 'Rise', text: 'Cover and leave somewhere warm until doubled, about 1 hour.', equipment: 'counter', duration: 60, hands: 'none', after: ['dough'], holds: 30 },
-        { id: 'shape', title: 'Shape', text: 'Divide into 8 balls. Roll each to about 15 cm, 5 mm thick.', equipment: 'board', duration: 8, hands: 'full', after: ['rise'] },
-        { id: 'rest', title: 'Rest', text: 'Rest under a tea towel while the oven heats.', equipment: 'counter', duration: 10, hands: 'none', after: ['shape'] },
-        { id: 'preheat', title: 'Preheat oven', text: '250 °C with a baking tray inside.', equipment: 'oven', duration: 15, hands: 'none' },
-        { id: 'bake', title: 'Bake', text: '2–3 at a time on the hot tray, 3–4 min until puffed. Stack in a towel so they stay soft.', equipment: 'oven', duration: 12, hands: 'light', after: ['rest', 'preheat'], holds: 30 }
+        { id: 'warm', title: 'Warm the liquid', text: 'Warm {milk} and {water} until finger-warm.', equipment: 'saucepan', duration: 3, hands: 'full' },
+        { id: 'dough', title: 'Make the dough', text: 'Pour into a bowl and stir in {fresh yeast}. Add {sugar}, {salt}, {durum flour} and about half the {wheat flour}. Beat well, then work in the rest of the flour a little at a time until the dough lets go of the bowl.', equipment: 'board', duration: 10, hands: 'full', after: ['warm'] },
+        { id: 'rise', title: 'Rise', text: 'Cover and let rise for at least 30 min.', equipment: 'counter', duration: 30, hands: 'none', after: ['dough'], holds: 30 },
+        { id: 'balls', title: 'Shape balls', text: 'Divide into 8 pieces and shape them into balls.', equipment: 'board', duration: 5, hands: 'full', after: ['rise'] },
+        { id: 'rest', title: 'Rest', text: 'Cover and rest for at least 15 min.', equipment: 'counter', duration: 15, hands: 'none', after: ['balls'], holds: 15 },
+        { id: 'preheat', title: 'Preheat oven', text: '250 °C, conventional (top and bottom heat).', equipment: 'oven', duration: 15, hands: 'none' },
+        { id: 'press', title: 'Press out', text: 'Gently press each ball flat with your hands to about 12 cm. No rolling pin. Lay them on trays lined with baking paper.', equipment: 'board', duration: 5, hands: 'full', after: ['rest'] },
+        { id: 'bake', title: 'Bake', text: 'One tray at a time in the middle of the oven, about 7 min, until puffed and hollow. Keep the baked ones in a tea towel.', equipment: 'oven', duration: 14, hands: 'light', after: ['press', 'preheat'], holds: 30 }
       ],
       notes: [
-        { title: 'Why they puff', text: 'The hot tray sets the bottom instantly and the water in the dough turns to steam, which blows the bread apart into a pocket.' },
-        { title: 'Even thickness', text: 'Thin spots tear and thick spots stay flat. Roll evenly to about 5 mm.' },
-        { title: 'Keep them soft', text: 'Stacked in a clean towel they steam each other and stay pliable for half an hour.' },
-        { title: 'Head start', text: 'The dough can rise slowly in the fridge overnight. Take it out an hour before shaping.' }
+        { title: 'Your changes', text: '90 g durum and 345 g wheat flour (Arla uses 60 g durum and 375 g pizza flour). Two rests: at least 30 min before dividing, then at least 15 min as balls. Pressed by hand instead of flattened and left to rise on the tray.' },
+        { title: 'Press, don\'t roll', text: 'A rolling pin squeezes out the gas and can seal the layers together, so the pitas may not puff. Pressing by hand keeps the air in.' },
+        { title: 'Why they puff', text: 'At 250 °C the water in the dough turns to steam faster than the crust can stretch, and it blows the bread apart into a pocket.' },
+        { title: 'Freeze a batch', text: 'They freeze well. Warm them in a toaster or the oven before serving.' }
       ]
     },
 
     /* ---------------------------------------------------------------- */
     {
       id: 'spiced-chicken',
+      draft: true,
       name: 'Spiced fried chicken',
       color: 'fjord',
       servings: 4,
@@ -253,6 +361,7 @@ window.COOKBOOK = {
     /* ---------------------------------------------------------------- */
     {
       id: 'crispy-chickpeas',
+      draft: true,
       name: "Crispy za'atar chickpeas",
       color: 'ochre',
       servings: 4,
@@ -279,6 +388,7 @@ window.COOKBOOK = {
     /* ---------------------------------------------------------------- */
     {
       id: 'baba-ganoush',
+      draft: true,
       name: 'Baba ganoush',
       color: 'heather',
       servings: 4,
@@ -309,6 +419,7 @@ window.COOKBOOK = {
     /* ---------------------------------------------------------------- */
     {
       id: 'tzatziki',
+      draft: true,
       name: 'Tzatziki',
       color: 'sage',
       servings: 4,
@@ -336,6 +447,7 @@ window.COOKBOOK = {
     /* ---------------------------------------------------------------- */
     {
       id: 'chili-mayo',
+      draft: true,
       name: 'Chili mayo',
       color: 'clay',
       servings: 4,
@@ -351,6 +463,574 @@ window.COOKBOOK = {
       ],
       notes: [
         { title: 'Balance', text: 'A little acid stops it tasting flat and heavy. Lemon or lime both work.' }
+      ]
+    },
+    /* ================================================================ */
+    /* Breads                                                             */
+    /* ================================================================ */
+    {
+      id: 'naan',
+      name: 'Naan breads',
+      color: 'birch',
+      servings: 4,
+      yields: '4 naans',
+      tags: ['bread', 'curry', 'quick', 'vegetarian'],
+      intro: 'Yeast-free naan with yogurt, cooked in a dry pan. Brush with garlic and parsley butter if you like.',
+      source: { name: 'Arla', url: 'https://www.arla.dk/opskrifter/indisk-naanbrod/' },
+      ingredients: [
+        { key: 'wheat flour', qty: 375, unit: 'g' },
+        { key: 'baking powder', qty: 1, unit: 'tsp' },
+        { key: 'sugar', qty: 1, unit: 'tsp' },
+        { key: 'salt', qty: 0.5, unit: 'tsp', name: 'coarse salt' },
+        { key: 'water', qty: 1, unit: 'dl' },
+        { key: 'greek yogurt', qty: 1, unit: 'dl', name: 'Greek yogurt' },
+        { key: 'olive oil', qty: 1, unit: 'tbsp' },
+        { key: 'flat-leaf parsley', qty: 0.5, unit: 'bunch', name: 'parsley', note: 'for garlic naan' },
+        { key: 'garlic', qty: 2, unit: 'clove', note: 'for garlic naan' },
+        { key: 'butter', qty: 20, unit: 'g', note: 'for garlic naan' }
+      ],
+      steps: [
+        { id: 'mix', title: 'Make the dough', text: 'Mix {wheat flour}, {baking powder}, {sugar} and {salt}, keeping a little flour back. Add {water}, {greek yogurt} and {olive oil} and bring it together, adding the rest of the flour if it is sticky.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'rest', title: 'Rest', text: 'Cover and leave on the counter for about 10 min.', equipment: 'counter', duration: 10, hands: 'none', after: ['mix'] },
+        { id: 'shape', title: 'Shape', text: 'Divide into 4 and press each into a round flat bread with your hands.', equipment: 'board', duration: 4, hands: 'full', after: ['rest'] },
+        { id: 'butter', title: 'Garlic butter', text: 'Optional: melt {butter} and stir in {garlic} finely chopped and {flat-leaf parsley} roughly chopped.', equipment: 'board', duration: 3, hands: 'full', holds: 60 },
+        { id: 'fry', title: 'Cook the naans', text: 'Dry pan, medium heat, 3–4 min per side. Keep the cooked ones warm under a tea towel.', equipment: 'pan', duration: 16, hands: 'light', after: ['shape'], holds: 15 },
+        { id: 'brush', title: 'Brush & serve', text: 'Brush with the garlic butter and serve warm.', equipment: 'board', duration: 1, hands: 'full', after: ['fry', 'butter'] }
+      ],
+      notes: [
+        { title: 'Yogurt for softness', text: 'The acid in yogurt makes the dough stretchy and keeps the bread soft. Buttermilk or milk with a squeeze of lemon also work.' },
+        { title: 'Oven option', text: 'Instead of the pan: 250 °C with a tray heating inside, slide the naans on with the baking paper and bake 6–7 min.' },
+        { title: 'Keep it a bit sticky', text: 'Too much flour makes dry naan. Stop adding flour once the dough holds together.' }
+      ]
+    },
+
+    {
+      id: 'cold-rise-buns',
+      name: 'Cold-rise buns',
+      color: 'ochre',
+      servings: 6,
+      yields: '12–14 buns',
+      tags: ['bread', 'breakfast', 'baking', 'make-ahead', 'weekend'],
+      intro: 'No-knead breakfast buns. Stir the dough together in five minutes the night before, then shape with two spoons and bake in the morning.',
+      source: { name: 'Cathrine Brandt', url: 'https://www.cathrinebrandt.dk/de-bedste-og-nemmeste-koldhaevede-boller/' },
+      ingredients: [
+        { key: 'water', qty: 500, unit: 'g', name: 'cold water' },
+        { key: 'fresh yeast', qty: 5, unit: 'g' },
+        { key: 'honey', qty: 1, unit: 'tbsp', name: 'honey or sugar' },
+        { key: 'seeds & oats', qty: 100, unit: 'g', name: 'mixed seeds, kernels and oats', note: 'e.g. linseed, sunflower seeds, oats' },
+        { key: 'wholemeal flour', qty: 150, unit: 'g' },
+        { key: 'wheat flour', qty: 350, unit: 'g', note: 'ideally fine Øland wheat' },
+        { key: 'olive oil', qty: 2, unit: 'tbsp', note: 'optional' },
+        { key: 'salt', qty: 10, unit: 'g' }
+      ],
+      steps: [
+        { id: 'mix', title: 'Stir the dough', text: 'Stir {water}, {fresh yeast} and {honey} until the yeast dissolves. Add {seeds & oats}, {wholemeal flour}, {wheat flour}, {olive oil} and {salt} and stir until no dry flour is left. Cover tightly.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'start', title: 'Kick-start', text: 'Leave at room temperature for 45–60 min so the yeast gets going.', equipment: 'counter', duration: 50, hands: 'none', after: ['mix'] },
+        { id: 'cold', title: 'Cold rise', text: 'In the fridge overnight, 8–20 hours.', equipment: 'counter', duration: 480, hands: 'none', after: ['start'], holds: 600 },
+        { id: 'preheat', title: 'Preheat oven', text: '250 °C, top and bottom heat, for 45 min with a baking steel, stone or tray inside, and an empty tray on the shelf below. Boil a litre of water.', equipment: 'oven', duration: 45, hands: 'none' },
+        { id: 'shape', title: 'Shape with spoons', text: 'Scoop the dough into buns with two wet spoons onto baking paper.', equipment: 'board', duration: 6, hands: 'full', after: ['cold'] },
+        { id: 'steam', title: 'Bake with steam', text: 'Slide the buns onto the hot steel, pour the boiling water into the tray below and shut the door. 5–8 min at 220 °C.', equipment: 'oven', duration: 7, hands: 'light', after: ['shape', 'preheat'] },
+        { id: 'finish', title: 'Bake to golden', text: 'Take out the water tray, turn up to 250 °C and bake about 10 min more until well golden. Cool on a rack.', equipment: 'oven', duration: 10, hands: 'light', after: ['steam'], holds: 60 }
+      ],
+      notes: [
+        { title: 'Time does the kneading', text: 'A wet dough and a long, cold rise develop the gluten on their own, so there is no kneading at all.' },
+        { title: 'Only 5 g yeast', text: 'It is meant to be that little. The overnight rise does the work and gives a fuller flavour.' },
+        { title: 'Heat and steam', text: 'A well-heated steel or tray gives the buns the jolt of heat they need to rise. Steam keeps the crust soft at first so they can expand, then the dry finish makes it crisp.' },
+        { title: 'Flat buns?', text: 'Usually flour that can\'t take this much water. Use a strong wheat flour, or hold back a little water.' }
+      ]
+    },
+
+    /* ================================================================ */
+    /* Breakfast                                                          */
+    /* ================================================================ */
+    {
+      id: 'tonka-pancakes',
+      name: 'Banana & tonka pancakes',
+      color: 'heather',
+      servings: 2,
+      tags: ['breakfast', 'sweet', 'quick', 'vegetarian', 'weekend'],
+      intro: 'Thick banana pancakes scented with a whole grated tonka bean and a little cinnamon.',
+      ingredients: [
+        { key: 'tonka bean', qty: 1, unit: '', name: 'whole tonka bean', plural: 'whole tonka beans', note: 'grated' },
+        { key: 'milk', qty: 1.8, unit: 'dl' },
+        { key: 'eggs', qty: 1, unit: '', name: 'egg', plural: 'eggs' },
+        { id: 'butter-batter', key: 'butter', qty: 2, unit: 'tbsp', note: 'melted' },
+        { key: 'bananas', qty: 2, unit: '', name: 'banana', plural: 'bananas' },
+        { key: 'wheat flour', qty: 120, unit: 'g' },
+        { key: 'salt', qty: 1, unit: 'pinch' },
+        { key: 'sugar', qty: 1, unit: 'tsp' },
+        { key: 'cinnamon', qty: 0.5, unit: 'tsp' },
+        { key: 'baking powder', qty: 2, unit: 'tsp' },
+        { id: 'butter-pan', key: 'butter', qty: null, name: 'butter for frying' }
+      ],
+      steps: [
+        { id: 'melt', title: 'Melt butter', text: 'Melt {butter-batter}.', equipment: 'microwave', duration: 1, hands: 'none' },
+        { id: 'batter', title: 'Mix the batter', text: 'Mash {bananas}. Grate in {tonka bean}. Mix in {milk}, {eggs}, the melted butter, {wheat flour}, {salt}, {sugar}, {cinnamon} and {baking powder}.', equipment: 'board', duration: 6, hands: 'full', after: ['melt'] },
+        { id: 'fry', title: 'Fry', text: 'Fry in {butter-pan} over medium heat, in batches. Flip when bubbles appear on top.', equipment: 'pan', duration: 15, hands: 'light', after: ['batter'] }
+      ],
+      notes: [
+        { title: 'Tonka', text: 'Tonka tastes like vanilla, almond and cherry together. Grate it on a fine grater like nutmeg.' }
+      ]
+    },
+
+    /* ================================================================ */
+    /* Pasta & one-pots                                                   */
+    /* ================================================================ */
+    {
+      id: 'gochujang-pasta',
+      name: 'Gochujang pasta',
+      color: 'clay',
+      servings: 4,
+      tags: ['pasta', 'chicken', 'spicy', 'weeknight', 'comforting'],
+      intro: 'Rigatoni in a creamy, gently spicy gochujang sauce with chicken thighs, sun-dried tomatoes and pecorino.',
+      source: { name: 'Andy Cooks', url: 'https://www.andy-cooks.com/blogs/recipes/gochujang-pasta' },
+      ingredients: [
+        { key: 'chicken thighs', qty: 4, unit: '', name: 'chicken thigh fillet', plural: 'chicken thigh fillets', note: 'thinly sliced' },
+        { key: 'shallot', qty: 2, unit: '', name: 'shallot', plural: 'shallots' },
+        { key: 'garlic', qty: 4, unit: 'clove' },
+        { key: 'olive oil', qty: 2, unit: 'tbsp' },
+        { key: 'salt', qty: null },
+        { key: 'butter', qty: 1.5, unit: 'tbsp' },
+        { key: 'sun-dried tomatoes', qty: 100, unit: 'g', name: 'sun-dried tomato strips' },
+        { key: 'gochujang', qty: 2, unit: 'tbsp' },
+        { key: 'cream', qty: 1.5, unit: 'dl' },
+        { key: 'rigatoni', qty: 500, unit: 'g' },
+        { key: 'pecorino', qty: 100, unit: 'g' }
+      ],
+      steps: [
+        { id: 'prep', title: 'Prep', text: 'Thinly slice {chicken thighs} and {shallot}. Grate {garlic} and {pecorino}.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'boil', title: 'Boil water', text: 'A large pot of well-salted water on to boil.', equipment: 'pot', duration: 10, hands: 'none' },
+        { id: 'soften', title: 'Shallots & garlic', text: 'Heat {olive oil} in a large sauté pan. Shallots and garlic in for 3–4 min, until soft and just browning.', equipment: 'pan', duration: 4, hands: 'full', after: ['prep'] },
+        { id: 'chicken', title: 'Chicken', text: 'Add the chicken and {butter}, season, and cook 3–4 min. Add {sun-dried tomatoes}.', equipment: 'pan', duration: 4, hands: 'full', after: ['soften'] },
+        { id: 'sauce', title: 'Gochujang & cream', text: 'Stir in {gochujang} and cook 7–8 min, then stir in {cream}.', equipment: 'pan', duration: 8, hands: 'light', after: ['chicken'] },
+        { id: 'pasta', title: 'Cook rigatoni', text: '{rigatoni} for 9–10 min. Save about 2.5 dl pasta water, then drain.', equipment: 'pot', duration: 10, hands: 'light', after: ['boil'] },
+        { id: 'toss', title: 'Toss & serve', text: 'Pasta, pecorino and the saved pasta water into the sauce. Toss well and serve.', equipment: 'pan', duration: 2, hands: 'full', after: ['sauce', 'pasta'] }
+      ],
+      notes: [
+        { title: 'Your note: mushrooms', text: 'Add the same amount of pan-fried mushrooms as chicken. It may then need a dash of milk along with the cream.' },
+        { title: 'Pasta water', text: 'The starchy water helps the cream, gochujang and pecorino turn into a glossy sauce that clings to the rigatoni.' }
+      ]
+    },
+
+    {
+      id: 'chicken-risoni',
+      name: 'One-pot chicken risoni',
+      color: 'fjord',
+      servings: 4,
+      tags: ['pasta', 'chicken', 'one-pot', 'weeknight', 'comforting'],
+      intro: 'Creamy tomato risoni (orzo) with chickpeas and spinach, cooked in one pan under golden chicken and crispy salami.',
+      source: { name: 'RecipeTin Eats', url: 'https://www.recipetineats.com/one-pot-chicken-risoni-with-crispy-salami/' },
+      ingredients: [
+        { key: 'chicken breasts', qty: 2, unit: '', name: 'large chicken breast', plural: 'large chicken breasts', note: 'about 250 g each' },
+        { id: 'spice-salt', key: 'salt', qty: 0.5, unit: 'tsp' },
+        { id: 'spice-pepper', key: 'black pepper', qty: 0.25, unit: 'tsp' },
+        { key: 'garlic powder', qty: 0.5, unit: 'tsp' },
+        { key: 'paprika', qty: 0.75, unit: 'tsp' },
+        { key: 'dried sage', qty: 0.25, unit: 'tsp', note: 'optional' },
+        { key: 'olive oil', qty: 0.5, unit: 'tbsp' },
+        { key: 'salami', qty: 100, unit: 'g', name: 'salami stick' },
+        { key: 'garlic', qty: 2, unit: 'clove' },
+        { key: 'onion', qty: 0.5, unit: '', name: 'onion', plural: 'onions' },
+        { key: 'white wine', qty: 0.6, unit: 'dl', name: 'dry white wine', note: 'optional' },
+        { key: 'tomato paste', qty: 4, unit: 'tbsp' },
+        { key: 'risoni', qty: 3, unit: 'dl', name: 'risoni (orzo)', note: 'about 250 g' },
+        { key: 'chickpeas', qty: 1, unit: 'can', note: 'drained' },
+        { key: 'chicken stock', qty: 7.5, unit: 'dl' },
+        { key: 'salt', qty: 0.5, unit: 'tsp' },
+        { key: 'black pepper', qty: 0.25, unit: 'tsp' },
+        { key: 'cream', qty: 1.75, unit: 'dl' },
+        { key: 'parmesan', qty: 30, unit: 'g' },
+        { key: 'baby spinach', qty: 150, unit: 'g' },
+        { key: 'sun-dried tomatoes', qty: 40, unit: 'g', note: 'optional' },
+        { key: 'basil', qty: 2, unit: 'tbsp', name: 'chopped basil', note: 'optional' }
+      ],
+      steps: [
+        { id: 'prep', title: 'Prep', text: 'Cut {salami} into thin batons. Halve {chicken breasts} horizontally into 4 thin steaks and season with {spice-salt}, {spice-pepper}, {garlic powder}, {paprika} and {dried sage}. Chop {onion} and {garlic}. Grate {parmesan}.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'salami', title: 'Crisp salami', text: 'Medium-high, {olive oil}. Fry the salami 2 min, stirring, until crisp. Lift out and leave the fat in the pan.', equipment: 'pan', duration: 2, hands: 'full', after: ['prep'] },
+        { id: 'chicken', title: 'Cook chicken', text: '3 min per side in the salami fat until dark golden and just cooked. Rest under foil.', equipment: 'pan', duration: 6, hands: 'light', after: ['salami'] },
+        { id: 'rest', title: 'Chicken rests', text: 'Under foil while the risoni cooks.', equipment: 'counter', duration: 14, hands: 'none', after: ['chicken'] },
+        { id: 'saute', title: 'Onion & wine', text: 'Onion and garlic 1½ min until translucent. Add {white wine} and let it bubble away, scraping up the golden bits.', equipment: 'pan', duration: 3, hands: 'full', after: ['chicken'] },
+        { id: 'risoni', title: 'Add risoni', text: 'Stir in {tomato paste} for 1 min. Add {risoni}, {chickpeas}, {chicken stock}, {salt} and {black pepper}.', equipment: 'pan', duration: 2, hands: 'full', after: ['saute'] },
+        { id: 'simmer', title: 'Simmer', text: 'Simmer 8 min, stirring every minute or so. Lower to medium as it thickens.', equipment: 'pan', duration: 8, hands: 'light', after: ['risoni'] },
+        { id: 'finish', title: 'Cream & spinach', text: 'Stir in {cream}, most of the parmesan, {baby spinach} and {sun-dried tomatoes} until the spinach wilts. Off the heat.', equipment: 'pan', duration: 2, hands: 'full', after: ['simmer'] },
+        { id: 'serve', title: 'Serve', text: 'Slice the chicken thickly. Risoni into bowls, chicken on top, then the crispy salami, remaining parmesan and {basil}.', equipment: 'board', duration: 2, hands: 'full', after: ['finish', 'rest'] }
+      ],
+      notes: [
+        { title: 'Salami fat is the base', text: 'Crisping the salami first leaves flavoured fat in the pan, which then seasons the chicken and the risoni.' },
+        { title: 'Scrape the pan', text: 'The wine dissolves the browned bits from the chicken into the sauce. That is where a lot of the flavour comes from.' },
+        { title: 'Stir often', text: 'Risoni cooks in the stock like a risotto. Stirring stops it catching and releases starch that makes it creamy.' }
+      ]
+    },
+
+    /* ================================================================ */
+    /* Curries                                                            */
+    /* ================================================================ */
+    {
+      id: 'tikka-masala',
+      name: 'Chicken tikka masala',
+      color: 'clay',
+      servings: 6,
+      tags: ['curry', 'chicken', 'weekend', 'comforting'],
+      intro: 'Twice-marinated chicken, charred hard under the grill, then finished in a smooth, buttery tomato and cashew gravy.',
+      source: { name: 'Andy Cooks', url: 'https://www.andy-cooks.com/blogs/recipes/chicken-tikka-masala' },
+      ingredients: [
+        { key: 'chicken thighs', qty: 1000, unit: 'g', name: 'boneless chicken thighs', note: 'in 3 cm pieces' },
+        { id: 'ggp-1', key: 'ginger garlic paste', qty: 2, unit: 'tbsp' },
+        { id: 'kc-1', key: 'kashmiri chilli powder', qty: 1, unit: 'tsp' },
+        { key: 'lemon', qty: 0.5, unit: '', note: 'juice' },
+        { id: 'salt-1', key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'mustard oil', qty: 3, unit: 'tbsp' },
+        { id: 'ggp-2', key: 'ginger garlic paste', qty: 1, unit: 'tbsp' },
+        { id: 'kc-2', key: 'kashmiri chilli powder', qty: 1, unit: 'tsp' },
+        { id: 'tur-2', key: 'turmeric', qty: 0.5, unit: 'tsp' },
+        { id: 'gm-2', key: 'garam masala', qty: 1, unit: 'tsp' },
+        { key: 'ground cumin', qty: 1, unit: 'tsp' },
+        { id: 'km-2', key: 'kasuri methi', qty: 1, unit: 'tsp' },
+        { id: 'salt-2', key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'greek yogurt', qty: 2, unit: 'tbsp', name: 'Greek yogurt', note: 'heaped' },
+        { key: 'ghee', qty: 1, unit: 'tbsp' },
+        { key: 'cardamom pods', qty: 4, unit: '', name: 'green cardamom pods' },
+        { key: 'cumin seeds', qty: 0.5, unit: 'tsp' },
+        { key: 'bay leaves', qty: 2, unit: '', name: 'bay leaves' },
+        { key: 'red onion', qty: 2, unit: '', name: 'red onion', plural: 'red onions', note: 'thinly sliced' },
+        { id: 'ggp-3', key: 'ginger garlic paste', qty: 2, unit: 'tbsp' },
+        { id: 'kc-3', key: 'kashmiri chilli powder', qty: 0.5, unit: 'tsp' },
+        { id: 'tur-3', key: 'turmeric', qty: 0.5, unit: 'tsp' },
+        { id: 'gm-3', key: 'garam masala', qty: 1, unit: 'tsp' },
+        { id: 'km-3', key: 'kasuri methi', qty: 1, unit: 'tsp' },
+        { key: 'cashews', qty: 30, unit: 'g', name: 'raw cashews' },
+        { key: 'tomatoes', qty: 4, unit: '', name: 'tomato', plural: 'tomatoes', note: 'diced' },
+        { key: 'green chillies', qty: [1, 2], unit: '', name: 'green chillies' },
+        { key: 'fresh coriander', qty: 1, unit: 'bunch', name: 'coriander', note: 'stalks in the gravy, leaves to serve' },
+        { key: 'water', qty: 1.5, unit: 'dl' },
+        { key: 'butter', qty: 1.5, unit: 'tbsp' },
+        { key: 'cream', qty: 0.3, unit: 'dl' },
+        { key: 'honey', qty: 1, unit: 'tsp', note: 'optional' }
+      ],
+      steps: [
+        { id: 'm1', title: 'First marinade', text: 'Mix the chicken with {ggp-1}, {kc-1}, {lemon} juice and {salt-1}.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'm1-rest', title: 'Marinate', text: '30 min, covered.', equipment: 'counter', duration: 30, hands: 'none', after: ['m1'] },
+        { id: 'oil', title: 'Smoke the oil', text: 'Heat {mustard oil} in a small pot until it just starts to smoke. Off the heat.', equipment: 'saucepan', duration: 3, hands: 'full' },
+        { id: 'oil-cool', title: 'Cool the oil', text: 'Leave to cool to warm, 10–15 min.', equipment: 'saucepan', duration: 12, hands: 'none', after: ['oil'] },
+        { id: 'm2', title: 'Second marinade', text: 'Mix {ggp-2}, {kc-2}, {tur-2}, {gm-2}, {ground cumin}, {km-2}, {salt-2} and {greek yogurt}. Stir in the warm (not hot) oil, then the chicken.', equipment: 'board', duration: 4, hands: 'full', after: ['m1-rest', 'oil-cool'] },
+        { id: 'm2-rest', title: 'Marinate in the fridge', text: '1–3 hours, up to 6.', equipment: 'counter', duration: 60, hands: 'none', after: ['m2'], holds: 300 },
+        { id: 'prep', title: 'Gravy prep', text: 'Slice {red onion}, dice {tomatoes}, trim {green chillies}, wash the {fresh coriander} stalks.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'infuse', title: 'Bloom whole spices', text: 'Heavy pot, medium heat: {ghee}, {cardamom pods}, {cumin seeds} and {bay leaves}, 3–4 min until fragrant.', equipment: 'pot', duration: 4, hands: 'light', after: ['prep'] },
+        { id: 'onions', title: 'Onions', text: 'Onions in with a pinch of salt. About 10 min, stirring often, until soft and starting to caramelise.', equipment: 'pot', duration: 10, hands: 'light', after: ['infuse'] },
+        { id: 'spices', title: 'Spices & cashews', text: 'Add {ggp-3}, {kc-3}, {tur-3}, {gm-3}, {km-3} and {cashews}. Stir 1–2 min.', equipment: 'pot', duration: 2, hands: 'full', after: ['onions'] },
+        { id: 'tomato', title: 'Tomatoes', text: 'Add the tomatoes, chillies, coriander stalks, a pinch of salt and {water}. Scrape the base.', equipment: 'pot', duration: 2, hands: 'full', after: ['spices'] },
+        { id: 'simmer', title: 'Simmer the gravy', text: 'Lid on, medium-low, 30 min until the tomatoes have broken down.', equipment: 'pot', duration: 30, hands: 'none', after: ['tomato'] },
+        { id: 'grill-heat', title: 'Heat the grill', text: 'Oven grill (broiler) on its highest setting, or a very hot barbecue.', equipment: 'oven', duration: 10, hands: 'none' },
+        { id: 'grill', title: 'Char the chicken', text: 'Chicken on a rack, 2–3 min per side until well charred. It finishes cooking in the sauce.', equipment: 'oven', duration: 6, hands: 'full', after: ['m2-rest', 'grill-heat'] },
+        { id: 'blend', title: 'Blend', text: 'Fish out the bay leaves, cool a few minutes, then blend until completely smooth. Careful with the hot liquid.', equipment: 'pot', duration: 4, hands: 'full', after: ['simmer'] },
+        { id: 'enrich', title: 'Butter & cream', text: 'Back on low with {butter}, {cream} and {honey} until the butter melts.', equipment: 'pot', duration: 2, hands: 'full', after: ['blend'], holds: 15 },
+        { id: 'finish', title: 'Finish the chicken', text: 'Chicken into the sauce. Simmer very gently 5–10 min until cooked through. Keep it low so the sauce doesn\'t split. Salt to taste, coriander leaves on top.', equipment: 'pot', duration: 8, hands: 'light', after: ['enrich', 'grill'] }
+      ],
+      notes: [
+        { title: 'Two marinades', text: 'The first, acidic one seasons the meat. The second, with yogurt and spices, clings to it and chars under the grill.' },
+        { title: 'Smoke the mustard oil', text: 'Raw mustard oil is harsh. Heating it to smoking point mellows it into a nutty, sharp flavour.' },
+        { title: 'Char, don\'t cook', text: 'A very hot, short grill gives the smoky "tikka" edges. The chicken finishes gently in the sauce, so it stays juicy.' },
+        { title: 'Cashews thicken', text: 'Blended with the gravy, the cashews make it silky and rich without needing much cream.' }
+      ]
+    },
+
+    {
+      id: 'eggplant-curry',
+      name: 'South Indian eggplant curry',
+      color: 'heather',
+      servings: 4,
+      tags: ['curry', 'vegetarian', 'spicy'],
+      intro: 'Roasted eggplant simmered into a thick, strongly spiced curry with mustard seeds and curry leaves.',
+      source: { name: 'RecipeTin Eats', url: 'https://www.recipetineats.com/eggplant-curry-south-indian/' },
+      ingredients: [
+        { id: 'oil-roast', key: 'neutral oil', qty: 2, unit: 'tbsp', name: 'vegetable oil' },
+        { key: 'eggplant', qty: 700, unit: 'g', name: 'eggplant', note: '2 medium' },
+        { id: 'sp-roast', key: 'salt', qty: 0.5, unit: 'tsp', name: 'salt and pepper', note: 'each' },
+        { id: 'oil-curry', key: 'neutral oil', qty: 3, unit: 'tbsp', name: 'vegetable oil' },
+        { key: 'black mustard seeds', qty: 0.75, unit: 'tsp' },
+        { key: 'curry leaves', qty: 14, unit: '', name: 'fresh curry leaves' },
+        { key: 'red onion', qty: 1, unit: '', name: 'red onion', plural: 'red onions', note: 'quartered and thinly sliced' },
+        { key: 'passata', qty: 3, unit: 'tbsp' },
+        { key: 'garlic', qty: 4, unit: 'clove', note: 'grated' },
+        { key: 'ginger', qty: 1, unit: 'tbsp', name: 'fresh ginger', note: 'grated' },
+        { key: 'water', qty: 3, unit: 'dl' },
+        { key: 'salt', qty: 0.75, unit: 'tsp' },
+        { key: 'coconut milk', qty: 3, unit: 'tbsp' },
+        { key: 'cardamom', qty: 0.25, unit: 'tsp', name: 'ground cardamom' },
+        { key: 'ground cloves', qty: 0.25, unit: 'tsp' },
+        { key: 'black pepper', qty: 0.25, unit: 'tsp' },
+        { key: 'chilli powder', qty: 0.5, unit: 'tsp', name: 'chilli powder or cayenne' },
+        { key: 'ground coriander', qty: 4, unit: 'tsp' },
+        { key: 'ground cumin', qty: 4, unit: 'tsp' },
+        { key: 'greek yogurt', qty: null, name: 'yogurt, to serve' },
+        { key: 'fresh coriander', qty: null, name: 'coriander leaves, to serve' }
+      ],
+      steps: [
+        { id: 'preheat', title: 'Preheat oven', text: '240 °C (220 °C fan). Line a tray with baking paper.', equipment: 'oven', duration: 12, hands: 'none' },
+        { id: 'cut', title: 'Cut eggplant', text: 'Cut {eggplant} into 2 cm batons. Toss with {oil-roast} and {sp-roast}.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'roast', title: 'Roast eggplant', text: 'Spread out and roast 20 min, turn, then 10 min more until caramelised at the edges but still soft.', equipment: 'oven', duration: 30, hands: 'none', after: ['preheat', 'cut'], holds: 30 },
+        { id: 'prep', title: 'Curry prep', text: 'Slice {red onion}. Grate {garlic} and {ginger}. Measure out {cardamom}, {ground cloves}, {black pepper}, {chilli powder}, {ground coriander} and {ground cumin}.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'seeds', title: 'Seeds & leaves', text: 'Heat {oil-curry} in a pot over medium heat. {black mustard seeds} for 15 s, then {curry leaves} for 15 s.', equipment: 'pot', duration: 1, hands: 'full', after: ['prep'] },
+        { id: 'onion', title: 'Onion', text: 'Onion in, 5 min until golden brown.', equipment: 'pot', duration: 5, hands: 'light', after: ['seeds'] },
+        { id: 'paste', title: 'Build the paste', text: '{passata} for 1 min, garlic and ginger for 2 min, then the spices and {salt} for 3 min. Add a splash of water if it starts to catch.', equipment: 'pot', duration: 6, hands: 'full', after: ['onion'] },
+        { id: 'simmer', title: 'Simmer', text: 'Stir in {water}, add the eggplant, partly cover and simmer on low 30 min. Stir gently once or twice; add water if it dries out.', equipment: 'pot', duration: 30, hands: 'none', after: ['paste', 'roast'] },
+        { id: 'finish', title: 'Finish', text: 'Stir in {coconut milk} and salt to taste. Serve with rice, {greek yogurt} and {fresh coriander}.', equipment: 'pot', duration: 1, hands: 'full', after: ['simmer'] }
+      ],
+      notes: [
+        { title: 'Roast first', text: 'Roasting caramelises the eggplant and stops it turning to mush in the pot. It should half collapse into the sauce.' },
+        { title: 'Fry the spices', text: 'Three minutes in oil turns raw powdered spices deep and toasty. Keep stirring so they don\'t burn.' }
+      ]
+    },
+
+    {
+      id: 'beef-rendang',
+      name: 'Beef rendang',
+      color: 'birch',
+      servings: 6,
+      tags: ['curry', 'beef', 'slow', 'weekend', 'make-ahead'],
+      intro: 'Slow-cooked beef in coconut and spices, reduced until the sauce clings to the meat as a dark paste.',
+      source: { name: 'RecipeTin Eats', url: 'https://www.recipetineats.com/beef-rendang/' },
+      ingredients: [
+        { key: 'dried chillies', qty: 4, unit: '', name: 'dried chillies', note: 'soaked in boiling water' },
+        { key: 'onion', qty: 1, unit: '', name: 'small onion', plural: 'small onions' },
+        { key: 'garlic', qty: 5, unit: 'clove' },
+        { id: 'lemongrass-paste', key: 'lemongrass', qty: 3, unit: '', name: 'lemongrass stalk', plural: 'lemongrass stalks', note: 'white part, sliced' },
+        { key: 'galangal', qty: 1.5, unit: 'tbsp', name: 'fresh galangal', note: 'finely chopped' },
+        { key: 'ginger', qty: 1.5, unit: 'tbsp', name: 'fresh ginger', note: 'minced' },
+        { key: 'turmeric', qty: 1, unit: 'tsp', name: 'ground turmeric' },
+        { key: 'ground coriander', qty: 1, unit: 'tsp' },
+        { id: 'oil-paste', key: 'neutral oil', qty: 2, unit: 'tbsp' },
+        { key: 'beef chuck', qty: 1000, unit: 'g', name: 'chuck steak', note: 'in 4 cm cubes' },
+        { id: 'oil-brown', key: 'neutral oil', qty: 1, unit: 'tbsp' },
+        { key: 'cinnamon stick', qty: 1, unit: '' },
+        { key: 'ground cloves', qty: 0.25, unit: 'tsp' },
+        { key: 'star anise', qty: 3, unit: '' },
+        { key: 'cardamom', qty: 0.5, unit: 'tsp', name: 'ground cardamom' },
+        { id: 'lemongrass-whole', key: 'lemongrass', qty: 1, unit: '', name: 'lemongrass stalk', note: 'bottom half, bruised' },
+        { key: 'coconut milk', qty: 1, unit: 'can', note: '400 ml' },
+        { key: 'tamarind', qty: 2, unit: 'tsp', name: 'tamarind paste' },
+        { key: 'kaffir lime leaves', qty: 4, unit: '', name: 'kaffir lime leaves', note: 'very finely sliced' },
+        { key: 'desiccated coconut', qty: 30, unit: 'g' },
+        { key: 'brown sugar', qty: 1, unit: 'tbsp', name: 'brown or palm sugar' },
+        { key: 'salt', qty: 1.5, unit: 'tsp' }
+      ],
+      steps: [
+        { id: 'soak', title: 'Soak chillies', text: 'Cover {dried chillies} with boiling water.', equipment: 'counter', duration: 15, hands: 'none' },
+        { id: 'paste', title: 'Spice paste', text: 'Blitz the chillies, {onion}, {garlic}, {lemongrass-paste}, {galangal}, {ginger}, {turmeric}, {ground coriander} and {oil-paste} in a small food processor until fine.', equipment: 'board', duration: 6, hands: 'full', after: ['soak'] },
+        { id: 'cube', title: 'Cube the beef', text: 'Cut {beef chuck} into 4 cm cubes.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'brown', title: 'Brown the beef', text: 'Heavy pot, high heat, {oil-brown}. Brown the beef in two batches and set aside.', equipment: 'pot', duration: 10, hands: 'full', after: ['cube'] },
+        { id: 'fry-paste', title: 'Fry the paste', text: 'Lower to medium-low. Cook the paste 2–3 min until it darkens and dries a little. Mind the chilli fumes.', equipment: 'pot', duration: 3, hands: 'full', after: ['brown', 'paste'] },
+        { id: 'combine', title: 'Everything in', text: 'Add the beef, {cinnamon stick}, {ground cloves}, {star anise}, {cardamom}, {lemongrass-whole}, {coconut milk}, {tamarind}, {kaffir lime leaves}, {desiccated coconut}, {brown sugar} and {salt}. Bring to a simmer.', equipment: 'pot', duration: 4, hands: 'full', after: ['fry-paste'] },
+        { id: 'simmer', title: 'Simmer, lid on', text: 'Turn right down so it barely bubbles. Lid on, 1 h 15 min.', equipment: 'pot', duration: 75, hands: 'none', after: ['combine'] },
+        { id: 'reduce', title: 'Reduce', text: 'Lid off, medium heat, 30–40 min. Stir now and then, then constantly near the end, until the sauce is a paste that coats the beef and the meat falls apart.', equipment: 'pot', duration: 35, hands: 'light', after: ['simmer'], holds: 30 }
+      ],
+      notes: [
+        { title: 'Your changes', text: 'Turmeric and coriander added to the paste. Only a third of the dried chillies: 4 instead of 12. The 1 tsp amounts for turmeric and coriander are my guess, so adjust to taste.' },
+        { title: 'Dry, not saucy', text: 'Rendang is meant to be reduced until almost all the liquid is gone and the coconut fat fries the spices onto the beef.' },
+        { title: 'Check the beef', text: 'After the covered simmer the beef should be tender but not falling apart. If it already is, take it out while the sauce reduces.' },
+        { title: 'Better tomorrow', text: 'Like most braises it tastes even better the day after.' }
+      ]
+    },
+
+    /* ================================================================ */
+    /* Soups, fish & snacks                                               */
+    /* ================================================================ */
+    {
+      id: 'laksa',
+      name: 'Laksa',
+      color: 'ochre',
+      servings: 2,
+      tags: ['soup', 'noodles', 'chicken', 'spicy', 'comforting'],
+      intro: 'Rich coconut curry noodle soup with shredded chicken, tofu puffs and bean sprouts, and a chilli sauce on the side.',
+      source: { name: 'RecipeTin Eats', url: 'https://www.recipetineats.com/laksa-soup/' },
+      ingredients: [
+        { key: 'chicken stock', qty: 5, unit: 'dl' },
+        { id: 'water-stock', key: 'water', qty: 2.5, unit: 'dl' },
+        { key: 'chicken drumsticks', qty: 3, unit: '', name: 'chicken drumsticks' },
+        { key: 'neutral oil', qty: 1.5, unit: 'tbsp', name: 'oil' },
+        { key: 'garlic', qty: 2, unit: 'clove', note: 'minced' },
+        { key: 'ginger', qty: 2, unit: 'cm', name: 'fresh ginger', note: 'finely grated' },
+        { key: 'lemongrass', qty: 1, unit: '', name: 'lemongrass stalk', note: 'white part grated' },
+        { key: 'birds eye chillies', qty: 2, unit: '', name: 'bird\'s eye chillies', note: 'finely chopped' },
+        { key: 'laksa paste', qty: 135, unit: 'g', note: 'store-bought' },
+        { key: 'coconut milk', qty: 1, unit: 'can', note: '400 ml' },
+        { key: 'fish sauce', qty: 2, unit: 'tsp' },
+        { key: 'rice vermicelli', qty: 50, unit: 'g', name: 'dried vermicelli noodles' },
+        { key: 'hokkien noodles', qty: 100, unit: 'g', note: 'optional' },
+        { key: 'bean sprouts', qty: 80, unit: 'g' },
+        { key: 'tofu puffs', qty: 80, unit: 'g', note: 'halved' },
+        { id: 'cs-sugar', key: 'sugar', qty: 0.5, unit: 'tsp' },
+        { id: 'cs-soy', key: 'soy sauce', qty: 1.5, unit: 'tsp' },
+        { id: 'cs-garlic', key: 'garlic', qty: 0.5, unit: 'clove' },
+        { id: 'cs-paste', key: 'laksa paste', qty: 1.5, unit: 'tsp' },
+        { id: 'cs-sriracha', key: 'sriracha', qty: 1, unit: 'tbsp' },
+        { id: 'cs-chilli', key: 'chilli paste', qty: 1, unit: 'tbsp', name: 'chilli paste from a jar' },
+        { id: 'cs-oil', key: 'neutral oil', qty: 1, unit: 'tbsp' },
+        { key: 'fresh coriander', qty: null, name: 'coriander, to serve' },
+        { key: 'limes', qty: 1, unit: '', name: 'lime', plural: 'limes', note: 'wedges, to serve' },
+        { key: 'crispy shallots', qty: null, name: 'crispy fried shallots, optional' }
+      ],
+      steps: [
+        { id: 'stock', title: 'Chicken stock', text: '{chicken stock}, {water-stock} and {chicken drumsticks} in a saucepan. Bring to a simmer, then medium-high for 25 min until the meat falls off the bone.', equipment: 'saucepan', duration: 25, hands: 'none' },
+        { id: 'shred', title: 'Shred the chicken', text: 'Discard skin and bones, shred the meat. Keep the broth.', equipment: 'board', duration: 4, hands: 'full', after: ['stock'] },
+        { id: 'sauce', title: 'Chilli sauce', text: 'Mix {cs-sugar}, {cs-soy}, {cs-garlic} minced, {cs-paste}, {cs-sriracha}, {cs-chilli} and {cs-oil}. Leave 20 min.', equipment: 'board', duration: 3, hands: 'full', holds: 120 },
+        { id: 'aromatics', title: 'Aromatics', text: 'Heat {neutral oil} in a pot over medium-low. {garlic} and {ginger} 20 s, then {lemongrass} and {birds eye chillies} 1 min.', equipment: 'pot', duration: 2, hands: 'full' },
+        { id: 'paste', title: 'Fry the paste', text: 'Add {laksa paste}, turn up to medium and stir 2 min until fragrant.', equipment: 'pot', duration: 2, hands: 'full', after: ['aromatics'] },
+        { id: 'broth', title: 'Simmer the broth', text: 'Add the chicken broth, {coconut milk}, {fish sauce} and 2 tsp of the chilli sauce. Lid on, simmer 10 min.', equipment: 'pot', duration: 10, hands: 'none', after: ['paste', 'stock', 'sauce'] },
+        { id: 'season', title: 'Season & tofu', text: 'Adjust with lime juice and fish sauce. Add {tofu puffs}, then leave off the heat with the lid on for 5 min.', equipment: 'pot', duration: 5, hands: 'none', after: ['broth'] },
+        { id: 'noodles', title: 'Noodles', text: 'Cook {rice vermicelli} and {hokkien noodles} as the packet says.', equipment: 'saucepan', vessel: 'noodles', duration: 5, hands: 'light' },
+        { id: 'assemble', title: 'Assemble', text: 'Noodles into bowls, chicken on top, broth over. Top with {bean sprouts}, {fresh coriander}, {crispy shallots} and {limes}. Chilli sauce on the side.', equipment: 'board', duration: 3, hands: 'full', after: ['season', 'noodles', 'shred'] }
+      ],
+      notes: [
+        { title: 'Your paste', text: 'You make the paste from Feasting at Home (feastingathome.com, Malaysian laksa soup). It isn\'t added yet because that site is blocked here. Until then the recipe uses store-bought laksa paste.' },
+        { title: 'Fry the paste', text: 'Cooking the paste in oil before the liquid goes in wakes up the spices and takes away the raw taste.' },
+        { title: 'Tofu puffs soak it up', text: 'They work like sponges for the broth. Let them sit in it for a few minutes off the heat.' }
+      ]
+    },
+
+    {
+      id: 'jerk-fish',
+      name: 'Jamaican jerk fish',
+      color: 'clay',
+      servings: 4,
+      tags: ['fish', 'spicy', 'quick', 'weeknight'],
+      intro: 'Thin white fish fillets in a homemade jerk spice crust, seared hard for a few minutes.',
+      source: { name: 'RecipeTin Eats', url: 'https://www.recipetineats.com/jamaican-jerk-fish/' },
+      ingredients: [
+        { key: 'garlic powder', qty: 3, unit: 'tsp' },
+        { key: 'onion powder', qty: 3, unit: 'tsp' },
+        { key: 'salt', qty: 2, unit: 'tsp' },
+        { key: 'dried thyme', qty: 3, unit: 'tsp' },
+        { key: 'brown sugar', qty: 2.5, unit: 'tsp' },
+        { key: 'cayenne', qty: 2.25, unit: 'tsp', name: 'cayenne pepper', note: 'it\'s spicy' },
+        { key: 'smoked paprika', qty: 1.5, unit: 'tsp' },
+        { key: 'allspice', qty: 1.25, unit: 'tsp', name: 'ground allspice' },
+        { key: 'cinnamon', qty: 0.5, unit: 'tsp' },
+        { key: 'nutmeg', qty: 0.5, unit: 'tsp', name: 'ground nutmeg' },
+        { key: 'white fish', qty: 640, unit: 'g', name: 'thin white fish fillets', note: '4 × 160 g, skinless, boneless, max 1.5 cm thick' },
+        { key: 'olive oil', qty: 3, unit: 'tbsp', name: 'extra virgin olive oil' }
+      ],
+      steps: [
+        { id: 'spice', title: 'Jerk spice', text: 'Mix {garlic powder}, {onion powder}, {salt}, {dried thyme}, {brown sugar}, {cayenne}, {smoked paprika}, {allspice}, {cinnamon} and {nutmeg}. Spread on a small tray.', equipment: 'board', duration: 3, hands: 'full' },
+        { id: 'coat', title: 'Coat the fish', text: 'Pat {white fish} dry. Press each side into the spice, shake off the excess.', equipment: 'board', duration: 4, hands: 'full', after: ['spice'] },
+        { id: 'sear', title: 'Sear', text: 'Half the {olive oil} in a large non-stick pan on high until it wisps smoke. 2 fillets, presentation side down, 2 min until deep bronze; flip for 1 min. Repeat with the rest.', equipment: 'pan', duration: 8, hands: 'full', after: ['coat'] },
+        { id: 'rest', title: 'Rest', text: '2 min on a rack so the crust stays crisp.', equipment: 'counter', duration: 2, hands: 'none', after: ['sear'] }
+      ],
+      notes: [
+        { title: 'Smoking hot pan', text: 'The spice crust needs fierce heat to turn bronze before the thin fillet overcooks. Done at about 55 °C inside, or when it flakes.' },
+        { title: 'Rest on a rack', text: 'On a plate, steam softens the crust. A rack keeps it crisp.' }
+      ]
+    },
+
+    {
+      id: 'samosas',
+      name: 'Samosas',
+      color: 'ochre',
+      servings: 6,
+      yields: '12 samosas',
+      tags: ['snack', 'vegetarian', 'frying', 'weekend'],
+      intro: 'Flaky ajwain pastry around a spiced potato and pea filling, double-fried until deep golden.',
+      source: { name: 'RecipeTin Eats', url: 'https://www.recipetineats.com/samosa-recipe/' },
+      ingredients: [
+        { key: 'wheat flour', qty: 225, unit: 'g', name: 'plain flour' },
+        { key: 'ajwain seeds', qty: 1, unit: 'tsp' },
+        { id: 'salt-dough', key: 'salt', qty: 0.5, unit: 'tsp' },
+        { key: 'ghee', qty: 4, unit: 'tbsp', note: 'melted and cooled, or oil' },
+        { id: 'water-dough', key: 'water', qty: 6, unit: 'tbsp', name: 'cold water' },
+        { key: 'potatoes', qty: 500, unit: 'g', name: 'floury potatoes' },
+        { id: 'oil-filling', key: 'neutral oil', qty: 2, unit: 'tbsp' },
+        { key: 'cumin seeds', qty: 1, unit: 'tsp' },
+        { key: 'black mustard seeds', qty: 0.25, unit: 'tsp' },
+        { key: 'coriander seeds', qty: 0.5, unit: 'tsp' },
+        { key: 'ginger', qty: 1, unit: 'tbsp', name: 'fresh ginger', note: 'finely grated' },
+        { key: 'green chillies', qty: 1, unit: 'tbsp', name: 'green chilli', note: 'finely chopped' },
+        { key: 'peas', qty: 1.2, unit: 'dl', name: 'frozen peas', note: 'thawed' },
+        { key: 'garam masala', qty: 1, unit: 'tsp' },
+        { key: 'amchur', qty: 0.25, unit: 'tsp', name: 'amchur (mango powder)' },
+        { key: 'asafoetida', qty: 0.5, unit: 'tsp' },
+        { key: 'ground cumin', qty: 0.25, unit: 'tsp' },
+        { key: 'turmeric', qty: 0.5, unit: 'tsp' },
+        { key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'fresh coriander', qty: 2, unit: 'tbsp', name: 'coriander leaves', note: 'finely chopped' },
+        { id: 'oil-fry', key: 'neutral oil', qty: 1, unit: 'l', name: 'oil for frying' }
+      ],
+      steps: [
+        { id: 'boil', title: 'Boil potatoes', text: 'Peel and halve {potatoes}. Start in cold water, then boil about 10 min until very soft.', equipment: 'pot', duration: 15, hands: 'none' },
+        { id: 'dough', title: 'Make the pastry', text: 'Mix {wheat flour}, {salt-dough} and {ajwain seeds}. Rub in {ghee} with your fingertips until it looks like breadcrumbs. Add {water-dough} and bring together into a soft ball.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'dough-rest', title: 'Rest pastry', text: 'Cover and rest 30 min.', equipment: 'counter', duration: 30, hands: 'none', after: ['dough'], holds: 60 },
+        { id: 'mash', title: 'Mash roughly', text: 'Mash with a fork, leaving some chunks.', equipment: 'board', duration: 2, hands: 'full', after: ['boil'] },
+        { id: 'spice', title: 'Spice the filling', text: 'Medium heat, {oil-filling}. {cumin seeds}, {black mustard seeds} and {coriander seeds} 30 s. {ginger}, {green chillies} and {peas} 1 min. {garam masala}, {amchur}, {asafoetida}, {ground cumin}, {turmeric} and {salt} 30 s. Potato in, stir 1 min. Off the heat, stir in {fresh coriander}.', equipment: 'pan', duration: 4, hands: 'full', after: ['mash'] },
+        { id: 'cool', title: 'Cool the filling', text: 'Spread on a plate and cool completely.', equipment: 'counter', duration: 20, hands: 'none', after: ['spice'], holds: 120 },
+        { id: 'shape', title: 'Shape 12 samosas', text: 'Cut the pastry into 6 balls. Roll each between baking paper to 2 mm (about 16 cm), halve, fold each half into a cone and seal with water. Fill with about 2 tbsp filling, seal the top, pinch the corner.', equipment: 'board', duration: 30, hands: 'full', after: ['dough-rest', 'cool'] },
+        { id: 'heat', title: 'Heat the oil', text: '5 cm of {oil-fry} in a deep pot to 160 °C.', equipment: 'pot', vessel: 'fry', duration: 10, hands: 'none' },
+        { id: 'fry1', title: 'First fry', text: '3–4 at a time for 3 min at 160 °C, moving them around. Drain.', equipment: 'pot', vessel: 'fry', duration: 12, hands: 'full', after: ['shape', 'heat'] },
+        { id: 'fry2', title: 'Second fry', text: 'Oil up to 190 °C. 3–4 at a time for 1½–2 min until deep golden. Drain and serve hot.', equipment: 'pot', vessel: 'fry', duration: 9, hands: 'full', after: ['fry1'] }
+      ],
+      notes: [
+        { title: 'Rub in the ghee', text: 'Coating the flour in fat before the water goes in is what makes the pastry flaky instead of bready.' },
+        { title: 'No flour on the bench', text: 'Roll between baking paper. Extra flour dries the pastry out.' },
+        { title: 'Fry twice', text: 'The low first fry cooks the pastry through without colour; the hot second fry blisters and crisps it.' },
+        { title: 'Cold filling', text: 'Warm filling steams and softens the pastry. Let it cool completely first.' }
+      ]
+    },
+
+    /* ================================================================ */
+    /* Salads                                                             */
+    /* ================================================================ */
+    {
+      id: 'zucchini-bean-salad',
+      name: 'Zucchini & butter bean salad',
+      color: 'sage',
+      servings: 6,
+      tags: ['salad', 'fresh', 'vegetarian', 'quick', 'for a crowd'],
+      intro: 'Grilled zucchini ribbons and butter beans in a blended mint, lemon and mustard dressing.',
+      source: { name: 'Andy Cooks', url: 'https://www.andy-cooks.com/blogs/recipes/zucchini-and-butter-bean-salad' },
+      ingredients: [
+        { key: 'zucchini', qty: 3, unit: '', name: 'zucchini', plural: 'zucchinis', note: 'thinly sliced lengthways' },
+        { key: 'butter beans', qty: 600, unit: 'g', name: 'cooked butter beans' },
+        { key: 'fresh mint', qty: 1, unit: 'bunch', name: 'mint' },
+        { key: 'lemon', qty: 2, unit: '', name: 'lemon', plural: 'lemons', note: 'juice' },
+        { key: 'wholegrain mustard', qty: 1, unit: 'tbsp', name: 'seeded mustard' },
+        { key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'olive oil', qty: 4, unit: 'tbsp', note: 'plus a little for grilling' }
+      ],
+      steps: [
+        { id: 'slice', title: 'Slice zucchini', text: 'Slice {zucchini} thinly lengthways, coat lightly in oil and salt.', equipment: 'board', duration: 4, hands: 'full' },
+        { id: 'grill', title: 'Grill zucchini', text: 'Grill pan, medium-high, 1–2 min per side, in batches.', equipment: 'pan', duration: 10, hands: 'light', after: ['slice'] },
+        { id: 'cool', title: 'Cool', text: 'Let the zucchini cool.', equipment: 'counter', duration: 10, hands: 'none', after: ['grill'] },
+        { id: 'dressing', title: 'Blend dressing', text: 'Blend {fresh mint}, {wholegrain mustard}, {salt}, juice of {lemon} and {olive oil} until smooth.', equipment: 'board', duration: 3, hands: 'full', holds: 120 },
+        { id: 'toss', title: 'Dress & toss', text: 'Dress {butter beans}, then toss through the zucchini.', equipment: 'board', duration: 2, hands: 'full', after: ['cool', 'dressing'], holds: 30 }
+      ],
+      notes: [
+        { title: 'Blend the mint', text: 'Blending the whole bunch into the dressing gives a bright green sauce that coats every bean.' }
+      ]
+    },
+
+    {
+      id: 'smacked-cucumber',
+      name: 'Smacked cucumber salad',
+      color: 'sage',
+      servings: 4,
+      tags: ['salad', 'fresh', 'vegetarian', 'quick', 'spicy'],
+      intro: 'Pai huang gua: cucumber cracked with a knife, salted, then dressed with black vinegar, garlic and sesame.',
+      source: { name: 'Andy Cooks', url: 'https://www.andy-cooks.com/blogs/recipes/smacked-cucumber-salad-pai-huang-gua' },
+      ingredients: [
+        { key: 'cucumber', qty: 1, unit: '', name: 'large cucumber', plural: 'large cucumbers' },
+        { key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'sesame seeds', qty: 1, unit: 'tbsp', name: 'toasted sesame seeds' },
+        { key: 'sugar', qty: 0.5, unit: 'tsp' },
+        { key: 'black vinegar', qty: 0.5, unit: 'tbsp', name: 'black vinegar (or balsamic)' },
+        { key: 'garlic', qty: 1, unit: 'clove', note: 'finely grated' },
+        { key: 'chilli crisp', qty: null, name: 'chilli crisp, to serve' }
+      ],
+      steps: [
+        { id: 'smack', title: 'Smack & cut', text: 'Hit {cucumber} 5–6 times with the flat of a big knife so it cracks open but doesn\'t turn to mush. Cut into 10–12 pieces on the angle.', equipment: 'board', duration: 3, hands: 'full' },
+        { id: 'salt', title: 'Salt', text: 'Toss with {salt} and leave 10 min. Pour off the liquid.', equipment: 'counter', duration: 10, hands: 'none', after: ['smack'] },
+        { id: 'dress', title: 'Dress & serve', text: 'Mix in {sugar}, {sesame seeds}, {black vinegar} and {garlic}. Top with {chilli crisp}. Serve straight away.', equipment: 'board', duration: 2, hands: 'full', after: ['salt'], holds: 10 }
+      ],
+      notes: [
+        { title: 'Why smack it', text: 'Cracking instead of slicing gives rough, broken surfaces that hold far more dressing.' },
+        { title: 'Salt draws water', text: 'Ten minutes of salt pulls water out, so the dressing isn\'t diluted and the cucumber stays crunchy.' }
       ]
     }
   ]
