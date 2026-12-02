@@ -229,6 +229,7 @@ window.COOKBOOK = {
     'lasagne sheets': { aisle: 'Pantry' },
     'mozzarella': { aisle: 'Dairy & chilled' },
     'blue cheese': { aisle: 'Dairy & chilled' },
+    'fresh thyme': { aisle: 'Produce' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -1688,6 +1689,34 @@ window.COOKBOOK = {
         { title: 'Brown in batches', text: 'A crowded pot steams the meat. Small batches in a very hot pot brown it and leave a fond that the vegetables and wine lift back up.' },
         { title: 'The parmesan rind', text: 'Simmered for hours, it gives the sauce a deep savoury base. Take it out before layering.' },
         { title: 'Oven', text: 'The oven temperature and baking time are estimates. Adjust to how you usually bake it.' }
+      ]
+    },
+    {
+      id: 'crispy-potatoes',
+      name: 'Crispy oven potatoes',
+      color: 'ochre',
+      servings: 3,
+      tags: ['side', 'vegetarian', 'potatoes'],
+      intro: 'Small potatoes parboiled, roughed up in a colander and roasted hot until the edges shatter.',
+      ingredients: [
+        { key: 'potatoes', qty: 500, unit: 'g', name: 'small potatoes' },
+        { id: 'salt-water', key: 'salt', qty: null, name: 'salt for the water' },
+        { key: 'olive oil', qty: null, name: 'olive oil' },
+        { key: 'salt', qty: null, name: 'salt and pepper' },
+        { key: 'fresh thyme', qty: null, name: 'seasoning of choice, e.g. thyme and rosemary' }
+      ],
+      steps: [
+        { id: 'preheat', title: 'Preheat oven', text: '220 °C, shelf at the top.', equipment: 'oven', duration: 15, hands: 'none' },
+        { id: 'halve', title: 'Halve', text: 'Halve {potatoes}.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'water', title: 'Boil water', text: 'A pot of water with {salt-water} on to boil.', equipment: 'pot', duration: 10, hands: 'none' },
+        { id: 'boil', title: 'Boil the potatoes', text: 'At least 10 min, until a knife goes through with ease.', equipment: 'pot', duration: 12, hands: 'light', after: ['halve', 'water'] },
+        { id: 'rough', title: 'Drain & rough up', text: 'Drain, then toss them hard in the colander to rough up the edges.', equipment: 'board', duration: 2, hands: 'full', after: ['boil'] },
+        { id: 'dress', title: 'Dress', text: 'Dress with {olive oil}, {salt} and {fresh thyme}.', equipment: 'board', duration: 2, hands: 'full', after: ['rough'] },
+        { id: 'roast', title: 'Roast', text: 'Top of the oven at 220 °C for 40–50 min, until crispy.', equipment: 'oven', duration: 45, hands: 'none', after: ['dress', 'preheat'], holds: 10 }
+      ],
+      notes: [
+        { title: 'Rough edges, crisp edges', text: 'Shaking the boiled potatoes in the colander frays the outside into a starchy mash, and that is what turns crunchy in the oven.' },
+        { title: 'Boil until soft', text: 'Fully tender inside before roasting means fluffy middles; the oven only has to do the crust.' }
       ]
     }
   ]

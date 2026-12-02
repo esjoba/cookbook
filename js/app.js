@@ -32,7 +32,7 @@
     pocket: false,                     // widget panel open?
     pocketTab: 'ing',                  // 'ing' (this recipe) | 'shop' (shopping list)
     soloDone: new Set(store.get('soloDone', [])),   // steps ticked on a single recipe
-    insp: { types: new Set(), ings: new Set(), q: '', pick: null }, // Inspire
+    insp: { types: new Set(), ings: new Set(), no: new Set(), q: '', pick: null }, // Inspire
     servings: {}
   };
   state.dinner.items = state.dinner.items.filter(function (i) { return recipeById[i.id]; });
@@ -662,6 +662,20 @@
     return false;
   }
   var activeTypes = TYPES.filter(function (t) { return C.recipes.some(function (r) { return isType(r, t[0]); }); });
+  // The main ingredient of a dish; each stands for a group of pantry items
+  var PRIMARY = [
+    ['chicken', 'chicken', ['chicken thighs', 'chicken breasts', 'chicken drumsticks']],
+    ['mince', 'minced meat', ['beef mince', 'pork mince']],
+    ['tomatoes', 'tomatoes', ['tomatoes', 'canned tomatoes', 'passata']],
+    ['eggplant', 'eggplant', ['eggplant']],
+    ['beetroot', 'beetroot', ['beetroot']],
+    ['eggs', 'eggs', ['eggs']],
+    ['pasta', 'pasta', ['pasta', 'spaghetti', 'rigatoni', 'risoni', 'lasagne sheets', 'gnocchi', 'tipo 00 flour']]
+  ];
+  var primaryById = {};
+  PRIMARY.forEach(function (g) { primaryById['g:' + g[0]] = { label: g[1], keys: g[2] }; });
+  function tokenKeys(t) { return primaryById[t] ? primaryById[t].keys : [t]; }
+  function tokenLabel(t) { return primaryById[t] ? primaryById[t].label : t; }
   var inspireIngs = (function () {
     var n = {};
     C.recipes.forEach(function (r) { inspireKeys(r).forEach(function (k) { n[k] = (n[k] || 0) + 1; }); });
@@ -671,8 +685,8 @@
   function inspireResults() {
     var I = state.insp;
     return C.recipes.map(function (r) {
-      var keys = inspireKeys(r);
-      var hits = keys.filter(function (k) { return I.ings.has(k); });
+      var keys = keysOf(r);
+      var hits = Array.from(I.ings).filter(function (t) { return tokenKeys(t).some(function (k) { return keys.indexOf(k) >= 0; }); }).map(tokenLabel);
       return { r: r, hits: hits };
     }).filter(function (x) {
       if (I.types.size && !Array.from(I.types).some(function (t) { return isType(x.r, t); })) return false;
@@ -682,12 +696,16 @@
   }
   function ingChips() {
     var I = state.insp, q = I.q.trim().toLowerCase();
-    var chosen = Array.from(I.ings).map(function (k) {
-      return '<button class="chip" data-act="ing" data-key="' + esc(k) + '" aria-pressed="true">' + esc(k) + ' ×</button>';
+    var chosen = Array.from(I.ings).map(function (t) {
+      return '<button class="chip" data-act="ing" data-key="' + esc(t) + '" aria-pressed="true">' + esc(tokenLabel(t)) + ' ×</button>';
     }).join('');
-    var pool = q ? inspireIngs.filter(function (k) { return k.indexOf(q) >= 0; }) : inspireIngs;
-    var sugg = pool.filter(function (k) { return !I.ings.has(k); }).slice(0, q ? 10 : 10).map(function (k) {
-      return '<button class="chip" data-act="ing" data-key="' + esc(k) + '" aria-pressed="false">' + esc(k) + '</button>';
+    // no search: the primary ingredients; searching: groups and single ingredients that match
+    var pool = q
+      ? Object.keys(primaryById).filter(function (t) { return tokenLabel(t).indexOf(q) >= 0; })
+          .concat(inspireIngs.filter(function (k) { return k.indexOf(q) >= 0 && !primaryById['g:' + k]; }))
+      : Object.keys(primaryById);
+    var sugg = pool.filter(function (t) { return !I.ings.has(t); }).slice(0, 10).map(function (t) {
+      return '<button class="chip" data-act="ing" data-key="' + esc(t) + '" aria-pressed="false">' + esc(tokenLabel(t)) + '</button>';
     }).join('');
     return chosen + sugg + (q && !pool.length ? '<span class="muted small">No ingredient called “' + esc(I.q) + '”.</span>' : '');
   }
@@ -731,7 +749,10 @@
       return !p.staple && p.aisle !== 'Spices' && e.key !== 'water';
     }).map(function (e) { return { key: e.key, text: shopLine(e).text, k: r.id + ':' + e.key }; });
   }
-  function hasIt(k) { return state.have.has(k) || state.insp.ings.has(k); }
+  function hasIt(k) {
+    if (state.insp.no.has(k)) return false;
+    return state.have.has(k) || Array.from(state.insp.ings).some(function (t) { return tokenKeys(t).indexOf(k) >= 0; });
+  }
   function renderCheck() {
     var panel = document.getElementById('check-panel');
     if (!panel) return;
@@ -947,8 +968,8 @@
     if (t.id === 'dinner-at') { state.dinnerAt = t.value; save(); rerender(); return; }
     if (act === 'have-check') { t.checked ? state.have.add(key) : state.have.delete(key); save(); rerender(); }
     if (act === 'check-have') {
-      if (t.checked) state.have.add(key); else { state.have.delete(key); state.insp.ings.delete(key); }
-      save(); renderCheck(); if (!t.checked) refreshInspire();
+      if (t.checked) { state.have.add(key); state.insp.no.delete(key); } else { state.have.delete(key); state.insp.no.add(key); }
+      save(); renderCheck();
     }
     if (act === 'bought') { t.checked ? state.bought.add(key) : state.bought.delete(key); save(); t.closest('.check').classList.toggle('done', t.checked); }
   });
@@ -1016,7 +1037,7 @@
         if (state.insp.ings.has(key)) state.insp.ings.delete(key); else { state.insp.ings.add(key); state.insp.q = ''; var iq = document.getElementById('ing-q'); if (iq) iq.value = ''; }
         refreshInspire(); renderCheck(); break;
       case 'insp-clear':
-        state.insp.types.clear(); state.insp.ings.clear(); state.insp.q = ''; state.insp.pick = null; rerender(); break;
+        state.insp.types.clear(); state.insp.ings.clear(); state.insp.no.clear(); state.insp.q = ''; state.insp.pick = null; rerender(); break;
       case 'check-open':
         state.insp.pick = id; renderCheck(); break;
       case 'check-close':
