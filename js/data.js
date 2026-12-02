@@ -1619,20 +1619,19 @@ window.COOKBOOK = {
       steps: [
         { id: 'syrup', title: 'Boil syrup & sugar', text: 'Heat {dark syrup} and {sugar} slowly until it bubbles. Keep it there 3–4 min, below 105 °C.', equipment: 'saucepan', duration: 10, hands: 'light' },
         { id: 'margarine', title: 'Melt in margarine', text: 'Add {margarine} and let it melt. You can turn off the heat now.', equipment: 'saucepan', duration: 3, hands: 'light', after: ['syrup'] },
-        { id: 'cool', title: 'Cool to 40–50 °C', text: 'Let it cool to 40–50 °C before anything else goes in.', equipment: 'saucepan', duration: 30, hands: 'none', after: ['margarine'] },
+        { id: 'cool', title: 'Cool to 40–50 °C', text: 'Let it cool to 40–50 °C before anything else goes in, about 15 min.', equipment: 'saucepan', duration: 15, hands: 'none', after: ['margarine'] },
         { id: 'potash', title: 'Potash, spices, half the flour', text: 'Stir in {potash} (in its water) first and mix well. Then {ground cloves}, {cinnamon}, {almonds} and half the {wheat flour}. Fold until you have a fairly runny dough.', equipment: 'board', duration: 5, hands: 'full', after: ['cool'] },
         { id: 'knead', title: 'Knead in the rest', text: 'Work in the remaining flour while kneading. It is very sticky at first, so use a dough scraper.', equipment: 'board', duration: 10, hands: 'full', after: ['potash'] },
         { id: 'logs', title: 'Roll into logs', text: 'Roll into logs 4 cm thick.', equipment: 'board', duration: 8, hands: 'full', after: ['knead'] },
         { id: 'rest', title: 'Rest in the fridge', text: 'Ideally 24 hours, so the dough can rise and the spices develop.', equipment: 'counter', duration: 1440, hands: 'none', after: ['logs'], holds: 4320 },
         { id: 'preheat', title: 'Preheat oven', text: '200 °C fan, shelf at the top.', equipment: 'oven', duration: 15, hands: 'none' },
-        { id: 'slice', title: 'Slice thin', text: 'Slice 2–2.5 mm thick and lay 2 cm apart on baking paper.', equipment: 'board', duration: 40, hands: 'full', after: ['rest'] },
-        { id: 'bake', title: 'Bake', text: 'Top of the oven at 200 °C fan, 5 min 25 s to 5 min 30 s per tray. Watch the colour in the last 30 seconds; it changes fast.', equipment: 'oven', duration: 30, hands: 'full', after: ['slice', 'preheat'] }
+        { id: 'bake', title: 'Slice & bake, tray by tray', text: 'For each of the 5 trays: slice 2–2.5 mm thick and lay 2 cm apart on baking paper (about 10 min), then bake at the top of the oven at 200 °C fan for 5 min 25 s to 5 min 30 s. Watch the colour in the last 30 seconds; it changes fast. You can\'t slice while a tray bakes, so it goes one tray at a time.', equipment: 'oven', duration: 78, hands: 'full', after: ['rest', 'preheat'] }
       ],
       notes: [
         { title: 'Below 105 °C', text: 'Holding the syrup just under 105 °C boils off its water, which gives more crunch. Above 115 °C the sugar sets too hard, the dough is hard to shape and it turns bitter.' },
         { title: 'Cool before the potash', text: 'If the syrup is still hot, the potash reacts with it too quickly and the dough won\'t rise as it should.' },
         { title: 'A day in the fridge', text: 'Potash works very slowly, so the dough needs time to rise. The rest also lets the spices develop.' },
-        { title: 'Timings', text: 'Cooling, slicing and baking times are estimates for a full 5-tray batch.' }
+        { title: 'One tray at a time', text: 'Slicing a tray takes about 10 minutes and baking needs your eyes the whole time, so slicing and baking alternate: about 15½ minutes per tray, 5 trays.' }
       ]
     },
 

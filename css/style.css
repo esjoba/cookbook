@@ -288,6 +288,57 @@ main.bleed { max-width: none; padding: 0; }
   .filter-group .chip { white-space: nowrap; }
 }
 
+/* Step rows: tap to mark done ----------------------------------------- */
+.steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-width: 780px; }
+.step-row { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 4px 14px; padding: 14px 4px 16px; border-bottom: 1px solid var(--line); transition: opacity 150ms ease; }
+.step-row.timed { grid-template-columns: 28px 64px 1fr; }
+.step-hit { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: pointer; border-radius: 4px; }
+.step-hit:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.step-row > :not(.step-hit) { position: relative; pointer-events: none; }
+.mark {
+  width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; border: 1px solid var(--line-strong);
+  display: grid; place-items: center; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.step-row .when { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.92rem; padding-top: 2px; }
+.step-row .t { display: grid; gap: 4px; min-width: 0; }
+.step-row .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.step-row .head b { font-weight: 600; }
+.step-row p { color: var(--ink-2); }
+.step-row .sub { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.step-row.done { opacity: 0.5; }
+.step-row.done .head b, .step-row.done p { text-decoration: line-through; }
+.step-row.done .mark { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.steps-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; max-width: 780px; }
+.steps-head .linkish, .row .linkish { margin-left: 0; }
+.blk.done { opacity: 0.4; }
+.blk.done b, .blk.done .txt { text-decoration: line-through; }
+@media (max-width: 560px) {
+  .step-row.timed { grid-template-columns: 28px 1fr; }
+  .step-row.timed .when { grid-column: 2; padding-top: 0; font-size: 0.85rem; }
+  .step-row.timed .t { grid-column: 2; }
+}
+
+/* Inspire: three short steps and a check panel ---------------------- */
+.insp-step { padding: 8px 0 28px; display: grid; gap: 14px; }
+.insp-step + .insp-step { border-top: 1px solid var(--line); padding-top: 24px; }
+.insp-step h2 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.insp-step h2 .n { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.insp-step h2 .linkish { margin-left: auto; font-size: 0.85rem; }
+.check-panel {
+  position: fixed; z-index: 30; top: 61px; right: 0; bottom: 0; width: min(400px, 100vw);
+  background: var(--bg); border-left: 1px solid var(--line-strong); box-shadow: var(--shadow);
+  padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow: auto;
+}
+.check-panel[hidden] { display: none; }
+.check-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.check-head h2 { font-size: 1.4rem; }
+.check-panel .x { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.check-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.check-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
+@media (max-width: 560px) {
+  .check-panel { top: auto; left: 0; width: auto; max-height: 75vh; border-left: 0; border-top: 1px solid var(--line-strong); border-radius: 12px 12px 0 0; }
+}
+
 /* Recipe page: big name, three tabs, sticky widget ------------------- */
 .page-head h1 {
   margin: 0; color: var(--accent);
