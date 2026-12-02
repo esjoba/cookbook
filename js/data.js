@@ -220,6 +220,15 @@ window.COOKBOOK = {
     'pointed cabbage': { aisle: 'Produce' },
     'sesame oil': { aisle: 'Pantry' },
     'gochugaru': { aisle: 'Spices' },
+    'buttermilk': { aisle: 'Dairy & chilled' },
+    'jam': { aisle: 'Pantry' },
+    'margarine': { aisle: 'Dairy & chilled' },
+    'dark syrup': { aisle: 'Pantry' },
+    'potash': { aisle: 'Pantry' },
+    'parmesan rind': { aisle: 'Dairy & chilled' },
+    'lasagne sheets': { aisle: 'Pantry' },
+    'mozzarella': { aisle: 'Dairy & chilled' },
+    'blue cheese': { aisle: 'Dairy & chilled' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -1544,6 +1553,142 @@ window.COOKBOOK = {
       ],
       notes: [
         { title: 'Grate, don\'t slice', text: 'Grated cabbage and carrot take up the dressing quickly and stay crunchy, so the slaw is ready as soon as it is tossed.' }
+      ]
+    },
+    {
+      id: 'aebleskiver',
+      name: 'Æbleskiver',
+      color: 'ochre',
+      servings: 6,
+      yields: 'about 45 small æbleskiver',
+      tags: ['dessert', 'sweet', 'baking', 'christmas'],
+      intro: 'Light, round Danish pancake balls with extra cardamom, cinnamon and lemon, turned once and fried in plenty of butter. Icing sugar and jam on the side.',
+      source: { name: 'Valdemarsro', url: 'https://www.valdemarsro.dk/aebleskiver/' },
+      ingredients: [
+        { key: 'vanilla pod', qty: 0.5, unit: '', name: 'vanilla pod' },
+        { key: 'wheat flour', qty: 320, unit: 'g' },
+        { key: 'sugar', qty: 2, unit: 'tsp' },
+        { key: 'cardamom', qty: 3.5, unit: 'tsp', name: 'ground cardamom' },
+        { key: 'cinnamon', qty: 1, unit: 'tsp', note: 'heaped' },
+        { key: 'baking powder', qty: 0.5, unit: 'tsp' },
+        { key: 'baking soda', qty: 1, unit: 'tsp', name: 'bicarbonate of soda' },
+        { key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'lemon', qty: 1.5, unit: '', name: 'organic lemon', plural: 'organic lemons', note: 'finely grated zest' },
+        { key: 'eggs', qty: 3, unit: '', name: 'egg', plural: 'eggs' },
+        { key: 'buttermilk', qty: 4.5, unit: 'dl' },
+        { id: 'butter-melted', key: 'butter', qty: 30, unit: 'g', note: 'melted' },
+        { id: 'butter-fry', key: 'butter', qty: null, name: 'plenty of butter for frying' },
+        { key: 'icing sugar', qty: 100, unit: 'g', note: 'to serve' },
+        { key: 'jam', qty: 100, unit: 'g', note: 'to serve' }
+      ],
+      steps: [
+        { id: 'melt', title: 'Melt butter', text: 'Melt {butter-melted}.', equipment: 'microwave', duration: 1, hands: 'none' },
+        { id: 'dry', title: 'Dry mix', text: 'Split {vanilla pod} and scrape out the seeds. Mix {wheat flour}, {sugar}, vanilla seeds, {cardamom}, {cinnamon}, {baking powder}, {baking soda}, {salt} and the zest of {lemon} in a bowl.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'wet', title: 'Yolks & buttermilk', text: 'Separate {eggs}. Stir the yolks with {buttermilk} and the melted butter, then stir into the dry mix.', equipment: 'board', duration: 4, hands: 'full', after: ['dry', 'melt'] },
+        { id: 'whites', title: 'Whisk the whites', text: 'Whisk the egg whites completely stiff.', equipment: 'board', duration: 4, hands: 'full', after: ['wet'] },
+        { id: 'fold', title: 'Fold in', text: 'Stir 2 tbsp of the whites into the batter first, then gently fold in the rest without knocking the air out.', equipment: 'board', duration: 2, hands: 'full', after: ['whites'], holds: 10 },
+        { id: 'heat', title: 'Heat the pan', text: 'Æbleskive pan on medium-high.', equipment: 'pan', duration: 4, hands: 'none' },
+        { id: 'fry', title: 'Fry in batches', text: 'Plenty of {butter-fry} in every hole, every batch. Fill each hole 4/5 full. As soon as the edges set, turn each one half a turn straight away, with no extra batter on top. Keep turning until golden all over and cooked through.', equipment: 'pan', duration: 45, hands: 'full', after: ['fold', 'heat'] },
+        { id: 'serve', title: 'Serve', text: 'Warm, with {icing sugar} and {jam}.', equipment: 'board', duration: 1, hands: 'full', after: ['fry'] }
+      ],
+      notes: [
+        { title: 'Your changes', text: 'On top of Valdemarsro: 2 tsp more cardamom, a heaped tsp of cinnamon, half again as much lemon zest and ½ tsp more salt. Fill 4/5 and turn half a turn at once instead of topping up with extra batter.' },
+        { title: 'Butter every time', text: 'Plenty of butter in every hole for each batch gives the crisp golden shell and stops them sticking.' },
+        { title: 'Stiff whites, no waiting', text: 'The whites make them airy, so fold them in last and fry straight away. You can mix the rest of the batter ahead.' }
+      ]
+    },
+
+    {
+      id: 'brunkager',
+      name: 'Brunkager',
+      color: 'birch',
+      servings: 30,
+      yields: 'about 300 thin cookies, 5 trays',
+      tags: ['dessert', 'sweet', 'baking', 'christmas', 'make-ahead'],
+      intro: 'Thin, crisp Danish spice cookies with syrup, cinnamon, cloves and almonds. The dough rests a day in the fridge before it is sliced paper-thin.',
+      ingredients: [
+        { key: 'margarine', qty: 250, unit: 'g' },
+        { key: 'sugar', qty: 200, unit: 'g' },
+        { key: 'dark syrup', qty: 300, unit: 'g' },
+        { key: 'potash', qty: 2, unit: 'tsp', note: 'mixed with 2 tbsp cold water' },
+        { key: 'ground cloves', qty: 1, unit: 'tsp' },
+        { key: 'cinnamon', qty: 2, unit: 'tsp' },
+        { key: 'almonds', qty: 100, unit: 'g' },
+        { key: 'wheat flour', qty: 500, unit: 'g' }
+      ],
+      steps: [
+        { id: 'syrup', title: 'Boil syrup & sugar', text: 'Heat {dark syrup} and {sugar} slowly until it bubbles. Keep it there 3–4 min, below 105 °C.', equipment: 'saucepan', duration: 10, hands: 'light' },
+        { id: 'margarine', title: 'Melt in margarine', text: 'Add {margarine} and let it melt. You can turn off the heat now.', equipment: 'saucepan', duration: 3, hands: 'light', after: ['syrup'] },
+        { id: 'cool', title: 'Cool to 40–50 °C', text: 'Let it cool to 40–50 °C before anything else goes in.', equipment: 'saucepan', duration: 30, hands: 'none', after: ['margarine'] },
+        { id: 'potash', title: 'Potash, spices, half the flour', text: 'Stir in {potash} (in its water) first and mix well. Then {ground cloves}, {cinnamon}, {almonds} and half the {wheat flour}. Fold until you have a fairly runny dough.', equipment: 'board', duration: 5, hands: 'full', after: ['cool'] },
+        { id: 'knead', title: 'Knead in the rest', text: 'Work in the remaining flour while kneading. It is very sticky at first, so use a dough scraper.', equipment: 'board', duration: 10, hands: 'full', after: ['potash'] },
+        { id: 'logs', title: 'Roll into logs', text: 'Roll into logs 4 cm thick.', equipment: 'board', duration: 8, hands: 'full', after: ['knead'] },
+        { id: 'rest', title: 'Rest in the fridge', text: 'Ideally 24 hours, so the dough can rise and the spices develop.', equipment: 'counter', duration: 1440, hands: 'none', after: ['logs'], holds: 4320 },
+        { id: 'preheat', title: 'Preheat oven', text: '200 °C fan, shelf at the top.', equipment: 'oven', duration: 15, hands: 'none' },
+        { id: 'slice', title: 'Slice thin', text: 'Slice 2–2.5 mm thick and lay 2 cm apart on baking paper.', equipment: 'board', duration: 40, hands: 'full', after: ['rest'] },
+        { id: 'bake', title: 'Bake', text: 'Top of the oven at 200 °C fan, 5 min 25 s to 5 min 30 s per tray. Watch the colour in the last 30 seconds; it changes fast.', equipment: 'oven', duration: 30, hands: 'full', after: ['slice', 'preheat'] }
+      ],
+      notes: [
+        { title: 'Below 105 °C', text: 'Holding the syrup just under 105 °C boils off its water, which gives more crunch. Above 115 °C the sugar sets too hard, the dough is hard to shape and it turns bitter.' },
+        { title: 'Cool before the potash', text: 'If the syrup is still hot, the potash reacts with it too quickly and the dough won\'t rise as it should.' },
+        { title: 'A day in the fridge', text: 'Potash works very slowly, so the dough needs time to rise. The rest also lets the spices develop.' },
+        { title: 'Timings', text: 'Cooling, slicing and baking times are estimates for a full 5-tray batch.' }
+      ]
+    },
+
+    {
+      id: 'lasagne',
+      name: 'Lasagne',
+      color: 'clay',
+      cuisine: 'italian',
+      servings: 5,
+      tags: ['pasta', 'for a crowd', 'comforting', 'weekend', 'slow'],
+      intro: 'A long-simmered meat sauce with red wine and a parmesan rind, layered with mozzarella and a parmesan mornay, finished with blue cheese.',
+      ingredients: [
+        { key: 'beef mince', qty: 1000, unit: 'g', name: 'minced meat' },
+        { key: 'celery', qty: 4, unit: '', name: 'celery stalks' },
+        { key: 'carrots', qty: 4, unit: '', name: 'small carrot', plural: 'small carrots' },
+        { key: 'red onion', qty: 4, unit: '', name: 'red onion', plural: 'red onions' },
+        { key: 'garlic', qty: 4, unit: 'clove', note: 'large' },
+        { key: 'passata', qty: 800, unit: 'g', name: 'tomato passata' },
+        { key: 'red wine', qty: 2.5, unit: 'dl' },
+        { id: 'milk-sauce', key: 'milk', qty: 1, unit: 'dl' },
+        { key: 'parmesan rind', qty: 1, unit: '', name: 'parmesan rind', note: 'very important' },
+        { key: 'bay leaves', qty: 1, unit: '', name: 'bay leaf' },
+        { key: 'dried oregano', qty: null, name: 'oregano' },
+        { key: 'dried thyme', qty: null, name: 'thyme' },
+        { key: 'chili flakes', qty: 1, unit: 'pinch', name: 'chilli' },
+        { id: 'salt-sauce', key: 'salt', qty: null, name: 'salt and black pepper' },
+        { key: 'lasagne sheets', qty: null, name: 'lasagne sheets' },
+        { key: 'mozzarella', qty: 250, unit: 'g' },
+        { key: 'blue cheese', qty: 200, unit: 'g' },
+        { id: 'parm-top', key: 'parmesan', qty: 50, unit: 'g', note: 'for the top' },
+        { id: 'milk-bech', key: 'milk', qty: 6, unit: 'dl', note: 'for the béchamel' },
+        { key: 'butter', qty: 50, unit: 'g' },
+        { key: 'wheat flour', qty: 50, unit: 'g' },
+        { key: 'nutmeg', qty: 0.5, unit: '', name: 'whole nutmeg', note: 'grated' },
+        { id: 'parm-mornay', key: 'parmesan', qty: 50, unit: 'g', note: 'for the mornay' },
+        { id: 'salt-bech', key: 'salt', qty: null, name: 'salt and pepper (white if you\'re fancy)' }
+      ],
+      steps: [
+        { id: 'chop', title: 'Chop the veg', text: 'Chop {red onion}, {celery} and {carrots} all the same size, about 5 × 5 mm. Grate {garlic}.', equipment: 'board', duration: 15, hands: 'full' },
+        { id: 'brown', title: 'Brown the meat', text: 'Very hot pot. Brown {beef mince} in batches of 300–400 g so it has room, until the water has gone and a fond forms on the bottom. Lift each batch out.', equipment: 'pot', duration: 20, hands: 'full' },
+        { id: 'veg', title: 'Sweat the veg', text: 'In the empty pot with the fond: carrots for 2 min, then onion, then celery and garlic.', equipment: 'pot', duration: 8, hands: 'full', after: ['chop', 'brown'] },
+        { id: 'wine', title: 'Reduce the wine', text: 'Add all the {red wine} and let 80% of it cook away.', equipment: 'pot', duration: 6, hands: 'light', after: ['veg'] },
+        { id: 'passata', title: 'Passata & rind', text: 'Meat back in with {passata}, {parmesan rind} and {bay leaves}. Turn down to a simmer.', equipment: 'pot', duration: 2, hands: 'full', after: ['wine'] },
+        { id: 'simmer', title: 'Simmer 2–6 hours', text: 'Simmer for 2–6 hours. Stir every 30 min.', equipment: 'pot', duration: 180, hands: 'none', after: ['passata'] },
+        { id: 'finish', title: 'Finish the sauce', text: '20 min before the lasagne goes in: add {milk-sauce}, {dried oregano}, {dried thyme} and {chili flakes}. Season with {salt-sauce}. Fish out the bay leaf and the parmesan rind.', equipment: 'pot', duration: 3, hands: 'full', after: ['simmer'], holds: 30 },
+        { id: 'roux', title: 'Roux', text: 'Melt {butter} over medium heat, add {wheat flour} and cook the roux 3–4 min.', equipment: 'saucepan', duration: 4, hands: 'full' },
+        { id: 'bechamel', title: 'Béchamel to mornay', text: 'Add 200 ml of the {milk-bech}, bring it back up to heat, then keep adding milk a little at a time until it is all in. It takes a while to thicken because the milk cools it down. Add {nutmeg}, {parm-mornay} and {salt-bech}, and taste.', equipment: 'saucepan', duration: 12, hands: 'full', after: ['roux'], holds: 30 },
+        { id: 'preheat', title: 'Preheat oven', text: 'Around 200 °C.', equipment: 'oven', duration: 15, hands: 'none' },
+        { id: 'build', title: 'Build the lasagne', text: 'Meat sauce on the bottom. Then layers of {lasagne sheets}, meat sauce, {mozzarella} and mornay. Finish with {blue cheese} and {parm-top}.', equipment: 'board', duration: 10, hands: 'full', after: ['finish', 'bechamel'] },
+        { id: 'bake', title: 'Bake', text: 'Bake until bubbling and golden, about 40 min.', equipment: 'oven', duration: 40, hands: 'none', after: ['build', 'preheat'] }
+      ],
+      notes: [
+        { title: 'Same-size dice', text: 'Cut to the same 5 mm, the vegetables cook evenly and melt into the sauce together.' },
+        { title: 'Brown in batches', text: 'A crowded pot steams the meat. Small batches in a very hot pot brown it and leave a fond that the vegetables and wine lift back up.' },
+        { title: 'The parmesan rind', text: 'Simmered for hours, it gives the sauce a deep savoury base. Take it out before layering.' },
+        { title: 'Oven', text: 'The oven temperature and baking time are estimates. Adjust to how you usually bake it.' }
       ]
     }
   ]
