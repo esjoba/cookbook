@@ -35,7 +35,7 @@ window.COOKBOOK = {
     pot:       { label: 'Pot',       count: 2, order: 6 }
   },
 
-  aisles: ['Produce', 'Meat', 'Fish', 'Dairy & chilled', 'Frozen', 'Pantry', 'Spices', 'Other'],
+  aisles: ['Produce', 'Meat & fish', 'Dairy & chilled', 'Frozen', 'Pantry', 'Spices', 'Other'],
 
   // key -> aisle, whether it is a staple most kitchens already have,
   // and the plural used on the shopping list
@@ -49,7 +49,7 @@ window.COOKBOOK = {
     'cucumber': { aisle: 'Produce', plural: 'cucumbers' },
     'fresh dill': { aisle: 'Produce' },
     'flat-leaf parsley': { aisle: 'Produce' },
-    'chicken thighs': { aisle: 'Meat' },
+    'chicken thighs': { aisle: 'Meat & fish' },
     'feta': { aisle: 'Dairy & chilled' },
     'butter': { aisle: 'Dairy & chilled' },
     'cream': { aisle: 'Dairy & chilled' },
@@ -57,7 +57,8 @@ window.COOKBOOK = {
     'greek yogurt': { aisle: 'Dairy & chilled' },
     'gnocchi': { aisle: 'Dairy & chilled' },
     'mayonnaise': { aisle: 'Dairy & chilled' },
-    'spinach': { aisle: 'Frozen' },
+    'spinach': { aisle: 'Produce' },
+    'edamame beans': { aisle: 'Frozen' },
     'peas': { aisle: 'Frozen' },
     'broad beans': { aisle: 'Pantry' },
     'chickpeas': { aisle: 'Pantry' },
@@ -90,14 +91,13 @@ window.COOKBOOK = {
     'potatoes': { aisle: 'Produce' },
     'zucchini': { aisle: 'Produce', plural: 'zucchinis' },
     'fresh mint': { aisle: 'Produce' },
-    'baby spinach': { aisle: 'Produce' },
     'basil': { aisle: 'Produce' },
     'bananas': { aisle: 'Produce' },
-    'chicken breasts': { aisle: 'Meat' },
-    'salami': { aisle: 'Meat' },
-    'beef chuck': { aisle: 'Meat' },
-    'chicken drumsticks': { aisle: 'Meat' },
-    'white fish': { aisle: 'Fish' },
+    'chicken breasts': { aisle: 'Meat & fish' },
+    'salami': { aisle: 'Meat & fish' },
+    'beef chuck': { aisle: 'Meat & fish' },
+    'chicken drumsticks': { aisle: 'Meat & fish' },
+    'white fish': { aisle: 'Meat & fish' },
     'milk': { aisle: 'Dairy & chilled' },
     'fresh yeast': { aisle: 'Dairy & chilled' },
     'eggs': { aisle: 'Dairy & chilled' },
@@ -111,7 +111,8 @@ window.COOKBOOK = {
     'seeds & oats': { aisle: 'Pantry' },
     'wholemeal flour': { aisle: 'Pantry' },
     'sun-dried tomatoes': { aisle: 'Pantry' },
-    'gochujang': { aisle: 'Pantry' },
+    'gochujang paste': { aisle: 'Pantry' },
+    'semolina flour': { aisle: 'Pantry' },
     'rigatoni': { aisle: 'Pantry' },
     'tomato paste': { aisle: 'Pantry' },
     'risoni': { aisle: 'Pantry' },
@@ -162,6 +163,8 @@ window.COOKBOOK = {
     'coriander seeds': { aisle: 'Spices' },
     'amchur': { aisle: 'Spices' },
     'asafoetida': { aisle: 'Spices' },
+    'umami confetti': { aisle: 'Spices' },
+    'chipotle chili': { aisle: 'Spices' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -258,14 +261,14 @@ window.COOKBOOK = {
       color: 'clay',
       servings: 2,
       tags: ['comforting', 'quick', 'vegetarian', 'weeknight'],
-      intro: 'Shop-bought gnocchi fried golden in butter, under a quick spinach, pea and cream sauce lifted with lemon and parmesan.',
+      intro: 'Shop-bought gnocchi fried golden in butter, under a quick fresh spinach, pea and cream sauce lifted with lemon and parmesan.',
       ingredients: [
         { key: 'gnocchi', qty: 350, unit: 'g' },
         { id: 'butter-pan', key: 'butter', qty: 2, unit: 'tbsp' },
         { id: 'butter-sauce', key: 'butter', qty: 1, unit: 'tbsp' },
         { key: 'garlic', qty: 2, unit: 'clove' },
         { key: 'chili flakes', qty: 1, unit: 'pinch' },
-        { key: 'spinach', qty: 150, unit: 'g', name: 'frozen spinach' },
+        { key: 'spinach', qty: 150, unit: 'g', name: 'fresh spinach' },
         { key: 'peas', qty: 1, unit: 'dl', name: 'frozen peas' },
         { key: 'white wine', qty: 0.5, unit: 'dl' },
         { key: 'cream', qty: 1, unit: 'dl' },
@@ -273,18 +276,17 @@ window.COOKBOOK = {
         { key: 'parmesan', qty: [30, 40], unit: 'g' }
       ],
       steps: [
-        { id: 'thaw', title: 'Thaw spinach', text: '{spinach}, thaw.', equipment: 'microwave', duration: 4, hands: 'none' },
-        { id: 'prep', title: 'Sauce prep', text: 'Chop {garlic}. Zest {lemon}. Grate {parmesan}. Wring out the spinach.', equipment: 'board', duration: 5, hands: 'full', after: ['thaw'] },
+        { id: 'prep', title: 'Sauce prep', text: 'Chop {garlic}. Zest {lemon}. Grate {parmesan}. Roughly chop {spinach}.', equipment: 'board', duration: 5, hands: 'full' },
         { id: 'heat', title: 'Heat pan', text: 'Medium, {butter-pan}.', equipment: 'pan', duration: 2, hands: 'none' },
         { id: 'fry', title: 'Fry gnocchi', text: '{gnocchi} in. Toss every 2 min. Done when golden on two sides.', equipment: 'pan', duration: 9, hands: 'light', after: ['heat'] },
-        { id: 'base', title: 'Sauce base', text: 'Medium. {butter-sauce}, garlic and {chili flakes} 10 s, spinach 1 min, {peas}.', equipment: 'saucepan', duration: 2, hands: 'full', after: ['prep'] },
+        { id: 'base', title: 'Sauce base', text: 'Medium. {butter-sauce}, garlic and {chili flakes} 10 s, spinach in until wilted, about 1 min, {peas}.', equipment: 'saucepan', duration: 2, hands: 'full', after: ['prep'] },
         { id: 'reduce', title: 'Wine & cream', text: 'High. {white wine}, boil. {cream}, boil. Taste.', equipment: 'saucepan', duration: 3, hands: 'full', after: ['base'] },
         { id: 'finish', title: 'Finish sauce', text: 'Off the heat. Zest and parmesan in.', equipment: 'saucepan', duration: 1, hands: 'full', after: ['reduce'] },
         { id: 'serve', title: 'Serve', text: 'Lemon juice over the gnocchi, sauce over, serve.', equipment: 'pan', duration: 1, hands: 'full', after: ['fry', 'finish'] }
       ],
       notes: [
         { title: 'No boiling', text: 'Packet gnocchi fried straight from the bag get a crisp crust and stay soft inside. Leave them alone between tosses so they colour.' },
-        { title: 'Dry spinach, silky sauce', text: 'Wring the thawed spinach hard. Water left in it thins the cream and dulls the flavour.' },
+        { title: 'Wilt, don\'t stew', text: 'Fresh spinach only needs a minute in the butter. Longer and it releases water that thins the cream.' },
         { title: 'Wine before cream', text: 'Boiling the wine first cooks off the alcohol and leaves acidity. The cream only needs a quick boil to thicken.' },
         { title: 'Parmesan off the heat', text: 'Added off the heat it melts smoothly instead of turning grainy. Zest last keeps it bright.' }
       ]
@@ -447,22 +449,22 @@ window.COOKBOOK = {
     /* ---------------------------------------------------------------- */
     {
       id: 'chili-mayo',
-      draft: true,
       name: 'Chili mayo',
       color: 'clay',
       servings: 4,
       tags: ['pita', 'dip', 'quick', 'spicy'],
-      intro: 'Two-minute spicy mayo for the chicken.',
+      intro: 'Smoky chipotle mayo with umami confetti. Two minutes, then adjust to taste.',
       ingredients: [
-        { key: 'mayonnaise', qty: 1, unit: 'dl' },
-        { key: 'sriracha', qty: [1, 2], unit: 'tbsp', name: 'sriracha or chili paste' },
-        { key: 'lemon', qty: 0.25, unit: '' }
+        { key: 'mayonnaise', qty: 4, unit: 'tbsp', name: 'mayo' },
+        { key: 'salt', qty: 1, unit: 'tsp' },
+        { key: 'umami confetti', qty: 1, unit: 'tsp' },
+        { key: 'chipotle chili', qty: 2, unit: 'tsp' }
       ],
       steps: [
-        { id: 'mix', title: 'Stir chili mayo', text: 'Stir {mayonnaise} with {sriracha} and a squeeze of {lemon}. Taste and add more chili if you like.', equipment: 'board', duration: 2, hands: 'full', holds: 240 }
+        { id: 'mix', title: 'Stir chili mayo', text: 'Stir {mayonnaise} with {salt}, {umami confetti} and {chipotle chili}. Taste and adjust.', equipment: 'board', duration: 2, hands: 'full', holds: 240 }
       ],
       notes: [
-        { title: 'Balance', text: 'A little acid stops it tasting flat and heavy. Lemon or lime both work.' }
+        { title: 'Adjust to taste', text: 'Start with the amounts here, taste, then add more chipotle for heat and smoke or more salt to sharpen it.' }
       ]
     },
     /* ================================================================ */
@@ -592,7 +594,7 @@ window.COOKBOOK = {
         { key: 'salt', qty: null },
         { key: 'butter', qty: 1.5, unit: 'tbsp' },
         { key: 'sun-dried tomatoes', qty: 100, unit: 'g', name: 'sun-dried tomato strips' },
-        { key: 'gochujang', qty: 2, unit: 'tbsp' },
+        { key: 'gochujang paste', qty: 2, unit: 'tbsp', name: 'gochujang' },
         { key: 'cream', qty: 1.5, unit: 'dl' },
         { key: 'rigatoni', qty: 500, unit: 'g' },
         { key: 'pecorino', qty: 100, unit: 'g' }
@@ -602,7 +604,7 @@ window.COOKBOOK = {
         { id: 'boil', title: 'Boil water', text: 'A large pot of well-salted water on to boil.', equipment: 'pot', duration: 10, hands: 'none' },
         { id: 'soften', title: 'Shallots & garlic', text: 'Heat {olive oil} in a large sauté pan. Shallots and garlic in for 3–4 min, until soft and just browning.', equipment: 'pan', duration: 4, hands: 'full', after: ['prep'] },
         { id: 'chicken', title: 'Chicken', text: 'Add the chicken and {butter}, season, and cook 3–4 min. Add {sun-dried tomatoes}.', equipment: 'pan', duration: 4, hands: 'full', after: ['soften'] },
-        { id: 'sauce', title: 'Gochujang & cream', text: 'Stir in {gochujang} and cook 7–8 min, then stir in {cream}.', equipment: 'pan', duration: 8, hands: 'light', after: ['chicken'] },
+        { id: 'sauce', title: 'Gochujang & cream', text: 'Stir in {gochujang paste} and cook 7–8 min, then stir in {cream}.', equipment: 'pan', duration: 8, hands: 'light', after: ['chicken'] },
         { id: 'pasta', title: 'Cook rigatoni', text: '{rigatoni} for 9–10 min. Save about 2.5 dl pasta water, then drain.', equipment: 'pot', duration: 10, hands: 'light', after: ['boil'] },
         { id: 'toss', title: 'Toss & serve', text: 'Pasta, pecorino and the saved pasta water into the sauce. Toss well and serve.', equipment: 'pan', duration: 2, hands: 'full', after: ['sauce', 'pasta'] }
       ],
@@ -640,7 +642,7 @@ window.COOKBOOK = {
         { key: 'black pepper', qty: 0.25, unit: 'tsp' },
         { key: 'cream', qty: 1.75, unit: 'dl' },
         { key: 'parmesan', qty: 30, unit: 'g' },
-        { key: 'baby spinach', qty: 150, unit: 'g' },
+        { key: 'spinach', qty: 150, unit: 'g', name: 'baby spinach' },
         { key: 'sun-dried tomatoes', qty: 40, unit: 'g', note: 'optional' },
         { key: 'basil', qty: 2, unit: 'tbsp', name: 'chopped basil', note: 'optional' }
       ],
@@ -652,7 +654,7 @@ window.COOKBOOK = {
         { id: 'saute', title: 'Onion & wine', text: 'Onion and garlic 1½ min until translucent. Add {white wine} and let it bubble away, scraping up the golden bits.', equipment: 'pan', duration: 3, hands: 'full', after: ['chicken'] },
         { id: 'risoni', title: 'Add risoni', text: 'Stir in {tomato paste} for 1 min. Add {risoni}, {chickpeas}, {chicken stock}, {salt} and {black pepper}.', equipment: 'pan', duration: 2, hands: 'full', after: ['saute'] },
         { id: 'simmer', title: 'Simmer', text: 'Simmer 8 min, stirring every minute or so. Lower to medium as it thickens.', equipment: 'pan', duration: 8, hands: 'light', after: ['risoni'] },
-        { id: 'finish', title: 'Cream & spinach', text: 'Stir in {cream}, most of the parmesan, {baby spinach} and {sun-dried tomatoes} until the spinach wilts. Off the heat.', equipment: 'pan', duration: 2, hands: 'full', after: ['simmer'] },
+        { id: 'finish', title: 'Cream & spinach', text: 'Stir in {cream}, most of the parmesan, {spinach} and {sun-dried tomatoes} until the spinach wilts. Off the heat.', equipment: 'pan', duration: 2, hands: 'full', after: ['simmer'] },
         { id: 'serve', title: 'Serve', text: 'Slice the chicken thickly. Risoni into bowls, chicken on top, then the crispy salami, remaining parmesan and {basil}.', equipment: 'board', duration: 2, hands: 'full', after: ['finish', 'rest'] }
       ],
       notes: [
