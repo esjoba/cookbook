@@ -216,6 +216,10 @@ window.COOKBOOK = {
     'spelt flakes': { aisle: 'Pantry' },
     'coconut flakes': { aisle: 'Pantry' },
     'jam sugar': { aisle: 'Pantry' },
+    'salmon': { aisle: 'Meat & fish' },
+    'pointed cabbage': { aisle: 'Produce' },
+    'sesame oil': { aisle: 'Pantry' },
+    'gochugaru': { aisle: 'Spices' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -249,6 +253,17 @@ window.COOKBOOK = {
         { id: 'eggplant-curry', servings: 4 },
         { id: 'naan', servings: 4 },
         { id: 'smacked-cucumber', servings: 4 }
+      ]
+    },
+    {
+      id: 'salmon-two-salads',
+      name: 'Butterfly salmon & two salads',
+      intro: 'Butter-fried butterfly salmon with the roast carrot and beet salad and a fresh Asian coleslaw.',
+      tags: ['fish', 'fresh'],
+      items: [
+        { id: 'butterfly-salmon', servings: 4 },
+        { id: 'roast-salad', servings: 4 },
+        { id: 'asian-coleslaw', servings: 4 }
       ]
     },
     {
@@ -1476,6 +1491,59 @@ window.COOKBOOK = {
       notes: [
         { title: 'Boskoop apples', text: 'Tart and floury, they fall apart into a soft compote and keep a fresh sourness next to the sugar.' },
         { title: 'Jam sugar last', text: 'Jam sugar contains pectin, which thickens. Added once the apples are soft, it sets the compote without cooking them to mush.' }
+      ]
+    },
+    {
+      id: 'butterfly-salmon',
+      name: 'Pan-fried butterfly salmon',
+      color: 'clay',
+      servings: 2,
+      tags: ['fish', 'quick', 'weeknight'],
+      intro: 'Butterflied salmon fried hot in plenty of butter, four to five minutes a side. Eat it straight away.',
+      ingredients: [
+        { key: 'salmon', qty: [360, 400], unit: 'g', name: 'butterfly salmon', note: '180–200 g per person' },
+        { key: 'salt', qty: null, name: 'salt and pepper' },
+        { key: 'butter', qty: null, name: 'plenty of butter' }
+      ],
+      steps: [
+        { id: 'season', title: 'Season', text: 'Season {salmon} with {salt}.', equipment: 'board', duration: 2, hands: 'full' },
+        { id: 'heat', title: 'Heat the pan', text: 'Get a pan properly hot, around 7.5 out of 9 on the hob.', equipment: 'pan', duration: 3, hands: 'none' },
+        { id: 'fry', title: 'Fry in butter', text: 'Add enough {butter} to cover the whole pan. Fry the salmon 4–5 min per side. Add more butter when you turn it so it doesn\'t fry dry. Eat straight away.', equipment: 'pan', duration: 10, hands: 'full', after: ['season', 'heat'] }
+      ],
+      notes: [
+        { title: 'Butter all the way', text: 'A pan fully covered in butter browns the salmon evenly. Topping it up when you flip keeps the second side from frying dry.' },
+        { title: 'Straight to the table', text: 'Salmon keeps cooking as it sits, so it is best eaten the moment it comes out of the pan.' }
+      ]
+    },
+
+    {
+      id: 'asian-coleslaw',
+      name: 'Asian coleslaw',
+      color: 'heather',
+      servings: 4,
+      tags: ['salad', 'fresh', 'quick', 'vegetarian'],
+      intro: 'Crunchy pointed cabbage, carrot, spring onion, coriander and edamame in a lime, soy and sesame dressing with a little gochugaru heat.',
+      ingredients: [
+        { key: 'pointed cabbage', qty: 0.33, unit: '', name: 'red pointed cabbage', note: 'grated' },
+        { key: 'carrots', qty: 2, unit: '', name: 'large carrot', plural: 'large carrots', note: 'grated' },
+        { key: 'spring onions', qty: 3, unit: '', name: 'spring onion', plural: 'spring onions', note: 'finely chopped' },
+        { key: 'fresh coriander', qty: 0.5, unit: 'bunch', name: 'coriander', note: 'finely chopped' },
+        { key: 'edamame beans', qty: 50, unit: 'g', name: 'edamame beans' },
+        { key: 'limes', qty: 1, unit: '', name: 'large lime', note: 'juice, about 2 tbsp' },
+        { key: 'soy sauce', qty: 2, unit: 'tbsp', name: 'soy' },
+        { key: 'sesame oil', qty: 1, unit: 'tbsp' },
+        { key: 'olive oil', qty: 1, unit: 'tbsp' },
+        { key: 'honey', qty: 1, unit: 'tsp' },
+        { key: 'gochugaru', qty: 1, unit: 'tsp', name: 'gochugaru chilli' },
+        { key: 'sesame seeds', qty: null, name: 'sesame seeds, to garnish' }
+      ],
+      steps: [
+        { id: 'veg', title: 'Grate & chop', text: 'Grate {pointed cabbage} and {carrots}. Finely chop {spring onions} and {fresh coriander}. Add {edamame beans}.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'dressing', title: 'Shake the dressing', text: 'Shake together the juice of {limes}, {soy sauce}, {sesame oil}, {olive oil}, {honey} and {gochugaru}.', equipment: 'board', duration: 2, hands: 'full', holds: 120 },
+        { id: 'toss', title: 'Dress & serve', text: 'Pour the dressing over and toss. Sprinkle with {sesame seeds}.', equipment: 'board', duration: 1, hands: 'full', after: ['veg', 'dressing'], holds: 30 }
+      ],
+      notes: [
+        { title: 'Grate, don\'t slice', text: 'Grated cabbage and carrot take up the dressing quickly and stay crunchy, so the slaw is ready as soon as it is tossed.' }
       ]
     }
   ]
