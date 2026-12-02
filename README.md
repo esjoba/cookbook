@@ -1,4 +1,4 @@
-# Cookbook
+# Hygge & Mums
 
 A personal, online cookbook of the recipes worth making again. It does four jobs:
 

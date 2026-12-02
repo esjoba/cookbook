@@ -388,7 +388,7 @@
   }
   function pageHome() {
     state.shown = Math.min(HOME_ROWS, mosaic.length);
-    return '<h1 class="sr-only">Cookbook</h1><div class="mosaic" id="feed">' + homeRows(0, state.shown) + '</div>' +
+    return '<h1 class="sr-only">Hygge &amp; Mums</h1><div class="mosaic" id="feed">' + homeRows(0, state.shown) + '</div>' +
       '<div class="sentinel" aria-hidden="true"></div>';
   }
 
@@ -857,9 +857,9 @@
       if (a.getAttribute('data-nav') === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     updateDinnerCount();
-    var titles = { '': 'Cookbook', inspire: 'Inspire', recipes: 'Recipes', dinner: 'Dinner', menu: 'Menu' };
+    var titles = { '': 'Hygge & Mums', inspire: 'Inspire', recipes: 'Recipes', dinner: 'Dinner', menu: 'Menu' };
     if (page === 'recipes' && recipeById[arg]) document.title = recipeById[arg].name;
-    else document.title = titles[page] || 'Cookbook';
+    else document.title = titles[page] || 'Hygge & Mums';
     if (keepScroll) window.scrollTo(0, y);
     renderPocket();
     watchFeed();
