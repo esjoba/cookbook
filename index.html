@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookbook</title>
+  <meta name="description" content="A personal cookbook: find something to cook, learn how it works, plan a dinner and get the shopping list.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#/">Cookbook</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#/inspire" data-nav="inspire">Inspire</a>
+        <a href="#/recipes" data-nav="recipes">Recipes</a>
+        <a href="#/dinner" data-nav="dinner">Dinner <span class="count" id="dinner-count" hidden></span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" tabindex="-1"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
