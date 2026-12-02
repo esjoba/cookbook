@@ -1,15 +1,15 @@
 /* Cookbook — quiet, Nordic, mostly paper and ink. */
 
 :root {
-  --bg: #f5f3ee;
-  --surface: #fbfaf7;
+  --bg: #eef1ef;
+  --surface: #f8faf9;
   --ink: #1f2226;
   --ink-2: #4a4f55;
   --muted: #7a7f85;
-  --line: #e2ded5;
-  --line-strong: #cfc9bd;
+  --line: #dce1de;
+  --line-strong: #c3cbc6;
   --accent: #2f4a3f;
-  --accent-ink: #f5f3ee;
+  --accent-ink: #f8faf9;
   --focus: #5b7f70;
 
   --sage: #7f9c88;
