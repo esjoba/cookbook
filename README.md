@@ -1,4 +1,4 @@
-# Cookbook
+# Hygge & Mums
 
 A personal, online cookbook of the recipes worth making again. It does four jobs:
 
@@ -30,6 +30,10 @@ everything is aimed at serving time, work that keeps is pulled to the front, and
 at once.
 
 Menus (like Pita night) are just lists of recipes with servings, also in `js/data.js`.
+
+When a recipe comes from somewhere else, give it a `source` with the author's name and link; it appears at the
+bottom of the recipe page. Write the method in your own words and record anything you changed in a note titled
+"Your changes".
 
 ## Files
 
