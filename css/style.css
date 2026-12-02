@@ -199,6 +199,64 @@ main.bleed { max-width: none; padding: 0; }
 .note { border-top: 2px solid var(--accent); padding-top: 12px; display: grid; gap: 6px; }
 .note p { color: var(--ink-2); font-size: 0.93rem; }
 
+/* Recipe page: big name, three tabs, sticky widget ------------------- */
+.title-xl {
+  margin: 8px 0 40px; color: var(--accent);
+  font-size: clamp(2.6rem, 7.6vw, 6.25rem); font-weight: 700; line-height: 0.98;
+  letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere;
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 32px; border-bottom: 1px solid var(--line-strong); margin-bottom: 32px; }
+.tabs a {
+  text-decoration: none; color: var(--muted); font-size: clamp(1.25rem, 2.1vw, 1.6rem); letter-spacing: -0.01em;
+  padding: 0 0 12px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs a sup { font-size: 0.5em; margin-left: 3px; vertical-align: 0.9em; letter-spacing: 0; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-body { min-height: 40vh; }
+@media (max-width: 560px) {
+  .tabs { gap: 4px 20px; }
+  .tabs a { font-size: 1.15rem; }
+  .title-xl { margin-bottom: 28px; }
+}
+.recipe-intro { max-width: 60ch; margin-bottom: 28px; color: var(--ink-2); }
+.ing-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; max-width: 720px; }
+.ingredients { max-width: 720px; }
+.ingredients li { align-items: center; }
+.ingredients .n { flex: 1; }
+.plus {
+  width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--accent); font-size: 1.15rem; line-height: 1; cursor: pointer;
+}
+.plus:hover { border-color: var(--accent); }
+.plus.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 0.9rem; }
+.method { max-width: 760px; }
+.method .head { justify-content: space-between; }
+.dur { color: var(--muted); font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.pocket-bar { position: sticky; top: 61px; z-index: 15; display: flex; justify-content: flex-end; padding-top: 16px; pointer-events: none; }
+.pocket { position: relative; pointer-events: auto; }
+.pocket-toggle { display: inline-flex; border: 1px solid var(--accent); border-radius: 20px; overflow: hidden; background: var(--bg); }
+.pocket-toggle button { height: 36px; padding: 0 16px; border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 0.9rem; }
+.pocket-toggle button + button { border-left: 1px solid var(--accent); }
+.pocket-toggle button[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
+.pocket-toggle sup { font-size: 0.7em; margin-left: 3px; }
+.pocket-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); width: min(340px, calc(100vw - 32px)); max-height: min(60vh, 520px); overflow: auto;
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+}
+.pocket-list { list-style: none; margin: 0; padding: 0; }
+.pocket-list li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.pocket-list li:last-child { border-bottom: 0; }
+.pocket-list .q { min-width: 64px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pocket-list .n { flex: 1; }
+.pocket-group + .pocket-group { margin-top: 12px; }
+.pocket-group h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+.pocket .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0 2px; }
+.pocket .x:hover { color: var(--ink); }
+.pocket-actions { display: flex; gap: 8px; margin-top: 12px; }
+.run .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+
 /* Dinner flow ------------------------------------------------------- */
 .flow { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin: 8px 0 28px; overflow-x: auto; scrollbar-width: none; }
 .flow a {
@@ -261,6 +319,7 @@ main.bleed { max-width: none; padding: 0; }
 .blk b { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .blk .txt { color: var(--ink-2); }
 .blk .meta { color: var(--muted); font-size: 0.72rem; }
+.blk { z-index: 1; }
 .blk:hover { z-index: 4; box-shadow: var(--shadow); }
 .blk.open { z-index: 5; height: auto !important; min-height: var(--h); box-shadow: var(--shadow); background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
 
