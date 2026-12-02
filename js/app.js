@@ -1,0 +1,729 @@
+(function () {
+  'use strict';
+
+  var C = window.COOKBOOK;
+  var recipeById = {};
+  C.recipes.forEach(function (r) { recipeById[r.id] = r; });
+  var menuById = {};
+  C.menus.forEach(function (m) { menuById[m.id] = m; });
+  var app = document.getElementById('app');
+
+  /* ------------------------------------------------------------------ */
+  /* State (kept in this browser)                                         */
+  /* ------------------------------------------------------------------ */
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem('cookbook.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('cookbook.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  };
+  var staples = Object.keys(C.pantry).filter(function (k) { return C.pantry[k].staple; });
+
+  var state = {
+    dinner: store.get('dinner', { items: [], menuId: null }),
+    have: new Set(store.get('have', staples)),
+    bought: new Set(store.get('bought', [])),
+    done: new Set(store.get('done', [])),
+    dinnerAt: store.get('dinnerAt', ''),
+    mood: new Set(),
+    maxTime: 'any',
+    query: '',
+    servings: {}
+  };
+  state.dinner.items = state.dinner.items.filter(function (i) { return recipeById[i.id]; });
+
+  function save() {
+    store.set('dinner', state.dinner);
+    store.set('have', Array.from(state.have));
+    store.set('bought', Array.from(state.bought));
+    store.set('done', Array.from(state.done));
+    store.set('dinnerAt', state.dinnerAt);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Helpers                                                              */
+  /* ------------------------------------------------------------------ */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function colorVar(r) { return 'var(--' + (r.color || 'sage') + ')'; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function fmtMin(m) {
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + ' h' + (r ? ' ' + r + ' min' : '');
+  }
+  function clock(base, add) {
+    var t = ((base + add) % 1440 + 1440) % 1440;
+    return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  }
+  function parseClock(s) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(s || '');
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+
+  var FR = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+  function fmtNum(v) {
+    var w = Math.floor(v + 1e-9), f = Math.round((v - w) * 4) / 4;
+    if (f === 1) { w += 1; f = 0; }
+    if (Math.abs(v - (w + f)) > 0.08) return String(Math.round(v * 10) / 10);
+    if (!f) return String(w);
+    return (w ? w : '') + FR[f];
+  }
+  function roundQty(q, unit) {
+    if (unit === 'g' || unit === 'ml') return q >= 100 ? Math.round(q / 10) * 10 : q >= 20 ? Math.round(q / 5) * 5 : Math.round(q);
+    return Math.max(0.25, Math.round(q * 4) / 4);
+  }
+  var UNIT_PL = { clove: 'cloves', can: 'cans', sachet: 'sachets', handful: 'handfuls', pinch: 'pinches', bunch: 'bunches' };
+  function qtyValue(q) { return Array.isArray(q) ? q[1] : q; }
+  function fmtQty(q, unit, f) {
+    if (q == null) return '';
+    var parts = (Array.isArray(q) ? q : [q]).map(function (x) { return fmtNum(roundQty(x * f, unit)); });
+    var n = parts.join('–');
+    var max = qtyValue(q) * f;
+    var u = unit ? (max > 1 && UNIT_PL[unit] ? UNIT_PL[unit] : unit) : '';
+    return u ? n + ' ' + u : n;
+  }
+  function ingName(ing, f) {
+    var name = ing.name || ing.key;
+    if (ing.qty != null && !ing.unit && ing.plural && qtyValue(ing.qty) * f > 1) name = ing.plural;
+    return name;
+  }
+  function fmtIng(ing, f, withNote) {
+    var q = fmtQty(ing.qty, ing.unit, f);
+    var s = (q ? q + ' ' : '') + ingName(ing, f);
+    if (withNote && ing.note) s += ', ' + ing.note;
+    return s;
+  }
+  function stepText(recipe, text, f) {
+    return esc(text).replace(/\{([^}]+)\}/g, function (m, id) {
+      id = id.replace(/&#39;/g, "'");
+      var ing = recipe.ingredients.filter(function (i) { return (i.id || i.key) === id; })[0];
+      return ing ? '<span class="q-inline">' + esc(fmtIng(ing, f)) + '</span>' : m;
+    });
+  }
+  function factorOf(recipe, servings) { return servings / recipe.servings; }
+  function servingsLabel(recipe, servings) {
+    if (recipe.yields && servings === recipe.servings) return recipe.yields;
+    return plural(servings, 'serving');
+  }
+
+  var scheduleCache = {};
+  function scheduleFor(items) {
+    var key = items.map(function (i) { return i.id + 'x' + i.servings; }).join('|');
+    if (!scheduleCache[key]) {
+      scheduleCache[key] = window.buildSchedule(items.map(function (i) {
+        return { recipe: recipeById[i.id], servings: i.servings };
+      }), C.equipment);
+    }
+    return scheduleCache[key];
+  }
+  function recipeStats(r) { return scheduleFor([{ id: r.id, servings: r.servings }]); }
+
+  function keysOf(recipe) {
+    var seen = {};
+    return recipe.ingredients.map(function (i) { return i.key; }).filter(function (k) {
+      if (seen[k]) return false; seen[k] = 1; return true;
+    });
+  }
+  function shoppableKeys(recipe) {
+    return keysOf(recipe).filter(function (k) { return !(C.pantry[k] && C.pantry[k].staple); });
+  }
+  function inDinner(id) { return state.dinner.items.some(function (i) { return i.id === id; }); }
+  function dinnerItem(id) { return state.dinner.items.filter(function (i) { return i.id === id; })[0]; }
+  function dinnerName() {
+    if (state.dinner.menuId && menuById[state.dinner.menuId]) return menuById[state.dinner.menuId].name;
+    return 'Dinner';
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Dinner actions                                                       */
+  /* ------------------------------------------------------------------ */
+  function addToDinner(id, servings) {
+    var r = recipeById[id];
+    if (!r || inDinner(id)) return;
+    state.dinner.items.push({ id: id, servings: servings || state.servings[id] || r.servings });
+    state.dinner.menuId = null;
+    state.done.clear();
+    save();
+  }
+  function removeFromDinner(id) {
+    state.dinner.items = state.dinner.items.filter(function (i) { return i.id !== id; });
+    state.dinner.menuId = null;
+    state.done.clear();
+    save();
+  }
+  function loadMenu(id) {
+    var m = menuById[id];
+    state.dinner = { items: m.items.map(function (i) { return { id: i.id, servings: i.servings }; }), menuId: id };
+    state.bought.clear(); state.done.clear();
+    save();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Shopping                                                             */
+  /* ------------------------------------------------------------------ */
+  function neededIngredients(items) {
+    var byKey = {}, order = [];
+    items.forEach(function (it) {
+      var r = recipeById[it.id], f = factorOf(r, it.servings);
+      r.ingredients.forEach(function (ing) {
+        var k = ing.key;
+        if (!byKey[k]) { byKey[k] = { key: k, ings: [], recipes: [], amounts: {} }; order.push(k); }
+        var e = byKey[k];
+        e.ings.push(ing);
+        if (e.recipes.indexOf(r) < 0) e.recipes.push(r);
+        if (ing.qty != null) {
+          var u = ing.unit || '';
+          e.amounts[u] = (e.amounts[u] || 0) + qtyValue(ing.qty) * f;
+        }
+      });
+    });
+    return order.map(function (k) { return byKey[k]; });
+  }
+  var COUNT_UNITS = { '': 1, clove: 1, can: 1, sachet: 1, handful: 1, bunch: 1 };
+  var SMALL_UNITS = { tsp: 1, tbsp: 1, pinch: 1 };
+  function shopLine(e) {
+    var info = C.pantry[e.key] || {};
+    var units = Object.keys(e.amounts);
+    var name = e.key;
+    if (info.plural && Math.ceil((e.amounts[''] || 0) - 1e-9) > 1) name = info.plural;
+    if (!units.length) return { text: name, aisle: info.aisle || 'Other' };
+    var big = [], small = [];
+    units.forEach(function (u) {
+      var v = e.amounts[u];
+      if (COUNT_UNITS[u]) v = Math.ceil(v - 1e-9);
+      var s = fmtQty(v, u, 1);
+      (SMALL_UNITS[u] ? small : big).push(s);
+    });
+    var text = big.length ? big.join(' + ') + ' ' + name : name;
+    if (small.length) text += big.length ? ' (+ ' + small.join(' + ') + ')' : ' (' + small.join(' + ') + ')';
+    return { text: text, aisle: info.aisle || 'Other' };
+  }
+  function byAisle(list) {
+    var groups = {};
+    list.forEach(function (x) { (groups[x.aisle] = groups[x.aisle] || []).push(x); });
+    return C.aisles.filter(function (a) { return groups[a]; }).map(function (a) { return { aisle: a, items: groups[a] }; });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Kitchen score                                                        */
+  /* ------------------------------------------------------------------ */
+  function renderScore(sched, startClock) {
+    if (!sched.steps.length) return '';
+    var PX = 9, MIN = 30, GAP = 54, COMPRESS = 15;
+    var times = {};
+    times[0] = 1; times[sched.total] = 1;
+    sched.steps.forEach(function (s) { times[s.start] = 1; times[s.end] = 1; });
+    times = Object.keys(times).map(Number).sort(function (a, b) { return a - b; });
+
+    var segs = [], y = 12; // room for the first time label
+    for (var i = 0; i < times.length - 1; i++) {
+      var a = times[i], b = times[i + 1];
+      var hands = sched.steps.some(function (s) { return s.load && s.start < b && s.end > a; });
+      var compress = (b - a) >= COMPRESS && !hands;
+      var h = compress ? GAP : Math.max((b - a) * PX, MIN);
+      segs.push({ a: a, b: b, y: y, h: h, compress: compress });
+      y += h;
+    }
+    var height = y + 12;
+    function yOf(t) {
+      for (var j = 0; j < segs.length; j++) {
+        var s = segs[j];
+        if (t >= s.a && t <= s.b) return s.y + (t - s.a) / (s.b - s.a) * s.h;
+      }
+      return y;
+    }
+    function label(t) { return startClock == null ? String(t) : clock(startClock, t); }
+
+    var axis = '', rules = '', bands = '';
+    times.forEach(function (t) {
+      axis += '<div class="tick" style="top:' + yOf(t) + 'px">' + label(t) + '</div>';
+      rules += '<div class="rule" style="top:' + yOf(t) + 'px"></div>';
+    });
+    segs.forEach(function (s) {
+      if (!s.compress) return;
+      bands += '<div class="gap-band" style="top:' + (s.y + 6) + 'px;height:' + (s.h - 12) + 'px"></div>';
+      axis += '<div class="tick break" style="top:' + (s.y + s.h / 2) + 'px" title="' + (s.b - s.a) + ' minutes, shortened">≈</div>';
+    });
+    sched.free.forEach(function (f) {
+      bands += '<div class="free-label" style="top:' + ((yOf(f.start) + yOf(f.end)) / 2) + 'px">~' + (f.end - f.start) + ' min free</div>';
+    });
+
+    var cols = sched.lanes.map(function (lane) {
+      var blocks = sched.steps.filter(function (s) { return s.lane === lane; }).map(function (s) {
+        var top = yOf(s.start), h = Math.max(yOf(s.end) - top - 3, 22);
+        var f = factorOf(s.recipe, s.servings);
+        var meta = s.duration + ' min' + (s.holds && s.holds >= 10 && s.wait > 2 ? ' · keeps' : '');
+        return '<button type="button" class="blk ' + (s.hands || 'none') + '" data-act="blk" ' +
+          'style="top:' + top + 'px;height:' + h + 'px;--h:' + h + 'px;--c:' + colorVar(s.recipe) + '" ' +
+          'title="' + esc(s.recipe.name + ' · ' + s.title) + '">' +
+          '<b>' + esc(s.title) + '</b>' +
+          '<span class="txt">' + stepText(s.recipe, s.text, f) + '</span> ' +
+          '<span class="meta">' + meta + '</span></button>';
+      }).join('');
+      return '<div class="col">' + blocks + '</div>';
+    }).join('');
+
+    var heads = sched.lanes.map(function (l) { return '<div>' + esc(l.label) + '</div>'; }).join('');
+    var recipes = [];
+    sched.steps.forEach(function (s) { if (recipes.indexOf(s.recipe) < 0) recipes.push(s.recipe); });
+
+    return '<div class="score-wrap"><div class="score" style="--lanes:' + sched.lanes.length + '">' +
+      '<div class="score-head"><div></div>' + heads + '</div>' +
+      '<div class="score-body" style="height:' + height + 'px">' +
+      '<div class="axis">' + axis + '</div>' + cols + rules + bands +
+      '</div></div></div>' +
+      '<div class="legend">' +
+      (recipes.length > 1 ? recipes.map(function (r) { return '<span><i class="dot" style="--c:' + colorVar(r) + '"></i>' + esc(r.name) + '</span>'; }).join('') : '') +
+      '<span><i class="sw full"></i>Needs your hands</span>' +
+      '<span><i class="sw light"></i>Check every few min</span>' +
+      '<span><i class="sw none"></i>Runs on its own</span>' +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Pages                                                                */
+  /* ------------------------------------------------------------------ */
+  function searchResults(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return '';
+    var tokens = q.split(/\s+/);
+    function hit(text) { text = text.toLowerCase(); return tokens.every(function (t) { return text.indexOf(t) >= 0; }); }
+    var out = [];
+    C.menus.forEach(function (m) {
+      var text = [m.name, m.intro, m.tags.join(' ')].concat(m.items.map(function (i) { return recipeById[i.id].name; })).join(' ');
+      if (hit(text)) out.push('<a class="result" href="#/menu/' + m.id + '"><span class="kind">Menu</span><span class="what">' + esc(m.name) +
+        '<small>' + esc(m.items.map(function (i) { return recipeById[i.id].name; }).join(' · ')) + '</small></span><span aria-hidden="true">→</span></a>');
+    });
+    C.recipes.forEach(function (r) {
+      var text = [r.name, r.intro, r.tags.join(' '), keysOf(r).join(' ')].join(' ');
+      if (hit(text)) out.push('<a class="result" href="#/recipes/' + r.id + '"><span class="kind">Recipe</span><span class="what">' + esc(r.name) +
+        '<small>' + esc(r.intro) + '</small></span><span aria-hidden="true">→</span></a>');
+    });
+    if (!out.length) return '<p class="muted">Nothing yet for “' + esc(q) + '”. Try an ingredient, or browse <a href="#/recipes">all recipes</a>.</p>';
+    return out.join('');
+  }
+
+  function pageHome() {
+    var menus = C.menus.map(menuCard).join('');
+    return '<section class="hero">' +
+      '<h1>What do you want to cook?</h1>' +
+      '<div class="search"><input id="search" type="search" autocomplete="off" placeholder="Pita, gnocchi, chickpeas…" aria-label="Search recipes and menus" value="' + esc(state.query) + '"></div>' +
+      '<div class="results" id="results">' + searchResults(state.query) + '</div>' +
+      '</section>' +
+      '<section class="section"><div class="tasks">' +
+      task('1', '#/inspire', 'Inspire', 'Tell it what you have or what you feel like. It suggests what to make.') +
+      task('2', '#/recipes', 'Recipes', 'Every recipe in depth: ingredients, method and why it works.') +
+      task('3', '#/dinner', 'Plan dinner', 'Combine dishes. Get one timeline where everything lands together.') +
+      task('4', '#/dinner/shop', 'Shopping list', 'Only what you are missing, grouped by aisle, ready for your notes.') +
+      '</div></section>' +
+      '<section class="section"><h2>Menus</h2><div class="grid">' + menus + '</div></section>';
+  }
+  function task(n, href, title, text) {
+    return '<a class="task" href="' + href + '"><span class="n">0' + n + '</span><h3>' + title + '</h3><p>' + text + '</p></a>';
+  }
+
+  function menuCard(m) {
+    var items = m.items.map(function (i) { return recipeById[i.id]; });
+    var sched = scheduleFor(m.items);
+    return '<article class="card menu-card">' +
+      '<div class="eyebrow">Menu · ' + items.length + ' dishes</div>' +
+      '<h3><a href="#/menu/' + m.id + '">' + esc(m.name) + '</a></h3>' +
+      '<p>' + esc(m.intro) + '</p>' +
+      '<div class="dishes">' + items.map(function (r) { return '<span><i class="dot" style="--c:' + colorVar(r) + '"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' +
+      '<div class="meta"><span>' + fmtMin(sched.total) + ' total</span><span>' + fmtMin(sched.handsOn) + ' hands-on</span></div>' +
+      '</article>';
+  }
+
+  function pageMenu(id) {
+    var m = menuById[id];
+    if (!m) return notFound();
+    var sched = scheduleFor(m.items);
+    var isCurrent = state.dinner.menuId === id;
+    return '<a class="back" href="#/">← Home</a>' +
+      '<header class="page-head"><div class="eyebrow">Menu</div><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.intro) + '</p>' +
+      '<div class="facts">' +
+      fact('Dishes', m.items.length) + fact('Total', fmtMin(sched.total)) + fact('Hands-on', fmtMin(sched.handsOn)) +
+      '</div>' +
+      '<div class="row" style="margin-top:14px"><button class="btn primary" data-act="cook-menu" data-id="' + id + '">' + (isCurrent ? 'Continue planning' : 'Plan this dinner') + ' →</button></div>' +
+      '</header>' +
+      '<section class="section"><h2>Dishes</h2><div class="grid">' + m.items.map(function (i) { return recipeCard(recipeById[i.id]); }).join('') + '</div></section>';
+  }
+
+  function fact(k, v) { return '<div class="fact"><span class="k">' + k + '</span><span>' + v + '</span></div>'; }
+
+  function recipeCard(r, extra, dim) {
+    var st = recipeStats(r);
+    var added = inDinner(r.id);
+    return '<article class="card' + (dim ? ' dim' : '') + '" style="--c:' + colorVar(r) + '">' +
+      '<h3><a href="#/recipes/' + r.id + '">' + esc(r.name) + '</a></h3>' +
+      '<div class="meta"><span>' + fmtMin(st.total) + '</span><span>' + fmtMin(st.handsOn) + ' hands-on</span><span>' + servingsLabel(r, r.servings) + '</span></div>' +
+      '<p>' + esc(r.intro) + '</p>' + (extra || '') +
+      '<div class="actions"><button class="btn small' + (added ? '' : ' primary') + '" data-act="' + (added ? 'remove' : 'add') + '" data-id="' + r.id + '">' +
+      (added ? 'In dinner ✓' : 'Add to dinner') + '</button></div>' +
+      '</article>';
+  }
+
+  function pageRecipes() {
+    var tags = {};
+    C.recipes.forEach(function (r) { r.tags.forEach(function (t) { tags[t] = 1; }); });
+    return '<header class="page-head"><div class="eyebrow">02 · Recipes</div><h1>Recipes</h1>' +
+      '<p class="lede">The ones worth making again. Open one to see how it works, step by step.</p></header>' +
+      '<div class="grid">' + C.recipes.map(function (r) { return recipeCard(r); }).join('') + '</div>';
+  }
+
+  function pageRecipe(id) {
+    var r = recipeById[id];
+    if (!r) return notFound();
+    var item = dinnerItem(id);
+    var servings = item ? item.servings : (state.servings[id] || r.servings);
+    var f = factorOf(r, servings);
+    var sched = window.buildSchedule([{ recipe: r, servings: servings }], C.equipment);
+    var ings = r.ingredients.map(function (i) {
+      var q = fmtQty(i.qty, i.unit, f);
+      return '<li><span class="q">' + esc(q) + '</span><span>' + esc(ingName(i, f)) + (i.note ? '<span class="muted">, ' + esc(i.note) + '</span>' : '') + '</span></li>';
+    }).join('');
+    var method = sched.steps.map(function (s) {
+      var hands = { full: 'hands-on', light: 'check every few min', none: 'on its own' }[s.hands || 'none'];
+      return '<li><div class="head"><b>' + esc(s.title) + '</b><span class="tag">' + s.duration + ' min · ' + esc(s.lane.label.toLowerCase()) + ' · ' + hands + '</span></div>' +
+        '<p>' + stepText(r, s.text, f) + '</p></li>';
+    }).join('');
+    var notes = (r.notes || []).map(function (n) { return '<div class="note"><h3>' + esc(n.title) + '</h3><p>' + esc(n.text) + '</p></div>'; }).join('');
+
+    return '<a class="back" href="#/recipes">← Recipes</a>' +
+      '<header class="page-head"><div class="row"><i class="dot" style="--c:' + colorVar(r) + '"></i><span class="eyebrow">' + esc(r.tags.join(' · ')) + '</span></div>' +
+      '<h1>' + esc(r.name) + '</h1><p class="lede">' + esc(r.intro) + '</p>' +
+      '<div class="facts">' +
+      '<div class="fact"><span class="k">Serves</span><span class="stepper"><button data-act="serv" data-id="' + id + '" data-d="-1" aria-label="Fewer servings">−</button><span>' + servingsLabel(r, servings) + '</span><button data-act="serv" data-id="' + id + '" data-d="1" aria-label="More servings">+</button></span></div>' +
+      fact('Total', fmtMin(sched.total)) + fact('Hands-on', fmtMin(sched.handsOn)) +
+      '<button class="btn' + (item ? '' : ' primary') + '" data-act="' + (item ? 'remove' : 'add') + '" data-id="' + id + '">' + (item ? 'In dinner ✓' : 'Add to dinner') + '</button>' +
+      '</div></header>' +
+      '<section class="section two-col"><div><h2 style="margin-bottom:12px">Ingredients</h2><ul class="ingredients">' + ings + '</ul></div>' +
+      '<div><h2 style="margin-bottom:4px">Method</h2><ol class="method">' + method + '</ol></div></section>' +
+      (notes ? '<section class="section"><h2>How it works</h2><div class="notes">' + notes + '</div></section>' : '') +
+      '<section class="section"><h2>Timeline</h2><p class="muted small" style="margin:-8px 0 14px">Tap a block to read the whole step.</p>' + renderScore(sched, null) + '</section>';
+  }
+
+  function pageInspire() {
+    var keys = {};
+    C.recipes.forEach(function (r) { shoppableKeys(r).forEach(function (k) { keys[k] = 1; }); });
+    var groups = byAisle(Object.keys(keys).sort().map(function (k) { return { key: k, aisle: (C.pantry[k] || {}).aisle || 'Other' }; }));
+    var moods = {};
+    C.recipes.forEach(function (r) { r.tags.forEach(function (t) { moods[t] = 1; }); });
+
+    var haveChips = groups.map(function (g) {
+      return '<div class="chip-group"><h3>' + g.aisle + '</h3><div class="chips">' + g.items.map(function (x) {
+        return '<button class="chip" data-act="have" data-key="' + esc(x.key) + '" aria-pressed="' + state.have.has(x.key) + '">' + esc(x.key) + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+    var moodChips = Object.keys(moods).sort().map(function (m) {
+      return '<button class="chip" data-act="mood" data-key="' + esc(m) + '" aria-pressed="' + state.mood.has(m) + '">' + esc(m) + '</button>';
+    }).join('');
+    var timeChips = [['any', 'Any time'], ['30', 'Under 30 min'], ['60', 'Under 1 hour']].map(function (t) {
+      return '<button class="chip" data-act="maxtime" data-key="' + t[0] + '" aria-pressed="' + (state.maxTime === t[0]) + '">' + t[1] + '</button>';
+    }).join('');
+
+    return '<header class="page-head"><div class="eyebrow">01 · Inspire</div><h1>What could I make?</h1>' +
+      '<p class="lede">Tap what you already have and what you are in the mood for. The best matches rise to the top.</p></header>' +
+      '<section class="section"><h2>I’m in the mood for</h2><div class="chips">' + moodChips + '</div>' +
+      '<div class="chips" style="margin-top:12px">' + timeChips + '</div></section>' +
+      '<section class="section"><div class="row" style="margin-bottom:16px"><h2>I have</h2><span class="spacer"></span><button class="btn ghost small" data-act="have-clear">Clear</button></div>' + haveChips + '</section>' +
+      '<section class="section"><h2>Ideas</h2><div class="grid" id="ideas">' + ideas() + '</div></section>';
+  }
+
+  function ideas() {
+    var limit = state.maxTime === 'any' ? Infinity : +state.maxTime;
+    var scored = C.recipes.map(function (r) {
+      var keys = shoppableKeys(r);
+      var have = keys.filter(function (k) { return state.have.has(k); });
+      var missing = keys.filter(function (k) { return !state.have.has(k); });
+      var moods = r.tags.filter(function (t) { return state.mood.has(t); });
+      var total = recipeStats(r).total;
+      var fits = total <= limit;
+      var score = (keys.length ? have.length / keys.length : 0) * 100 + moods.length * 40 + (fits ? 0 : -1000);
+      return { r: r, have: have, missing: missing, moods: moods, fits: fits, score: score };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var anyFilter = state.mood.size || state.maxTime !== 'any' || C.recipes.some(function (r) { return shoppableKeys(r).some(function (k) { return state.have.has(k); }); });
+    return scored.map(function (x) {
+      var keys = x.have.length + x.missing.length;
+      var info = '<p class="match"><b>' + x.have.length + ' of ' + keys + '</b> ingredients at home' +
+        (x.missing.length ? ' · need ' + esc(x.missing.slice(0, 4).join(', ')) + (x.missing.length > 4 ? ' +' + (x.missing.length - 4) : '') : ' · nothing to buy') + '</p>' +
+        (x.moods.length ? '<p class="match">Matches ' + esc(x.moods.join(', ')) + '</p>' : '');
+      var dim = anyFilter && (!x.fits || (state.mood.size && !x.moods.length));
+      return recipeCard(x.r, info, dim);
+    }).join('');
+  }
+
+  /* Dinner flow ------------------------------------------------------- */
+  var FLOW = [['', 'Dishes'], ['have', 'What you have'], ['shop', 'Shopping list'], ['cook', 'Cook']];
+  function flowNav(cur) {
+    return '<nav class="flow" aria-label="Dinner steps">' + FLOW.map(function (f, i) {
+      return '<a href="#/dinner' + (f[0] ? '/' + f[0] : '') + '"' + (f[0] === cur ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span>' + f[1] + '</a>';
+    }).join('') + '</nav>';
+  }
+  function nextRow(prev, next, nextLabel) {
+    return '<div class="next-row">' +
+      (prev != null ? '<a class="btn ghost" href="#/dinner' + (prev ? '/' + prev : '') + '">← Back</a>' : '<span></span>') +
+      (next != null ? '<a class="btn primary" href="#/dinner/' + next + '">' + nextLabel + ' →</a>' : '<span></span>') + '</div>';
+  }
+  function dinnerHead(step) {
+    var n = state.dinner.items.length;
+    return '<header class="page-head"><div class="eyebrow">03 · Plan dinner</div><h1>' + esc(dinnerName()) + '</h1>' +
+      (n ? '<p class="lede">' + n + (n === 1 ? ' dish' : ' dishes') + ', all ready at the same time.</p>' : '') + '</header>' + flowNav(step);
+  }
+  function emptyDinner() {
+    return '<div class="empty"><p>No dishes yet. Start from a menu, or add recipes one by one.</p>' +
+      '<div class="row" style="justify-content:center">' + C.menus.map(function (m) { return '<button class="btn" data-act="cook-menu" data-id="' + m.id + '">' + esc(m.name) + '</button>'; }).join('') +
+      '<a class="btn ghost" href="#/recipes">Browse recipes</a></div></div>';
+  }
+
+  function pageDinner(step) {
+    var items = state.dinner.items;
+    if (step === 'shop' && !items.length) return dinnerHead(step) + emptyDinner();
+    if (!items.length) return dinnerHead(step) + emptyDinner();
+    if (step === 'have') return dinnerHead(step) + stepHave(items);
+    if (step === 'shop') return dinnerHead(step) + stepShop(items);
+    if (step === 'cook') return dinnerHead(step) + stepCook(items);
+    return dinnerHead('') + stepDishes(items);
+  }
+
+  function stepDishes(items) {
+    var list = items.map(function (it) {
+      var r = recipeById[it.id];
+      return '<li><span class="name"><i class="dot" style="--c:' + colorVar(r) + '"></i><a href="#/recipes/' + r.id + '">' + esc(r.name) + '</a></span>' +
+        '<span class="stepper"><button data-act="serv" data-id="' + r.id + '" data-d="-1" aria-label="Fewer servings">−</button><span>' + servingsLabel(r, it.servings) + '</span><button data-act="serv" data-id="' + r.id + '" data-d="1" aria-label="More servings">+</button></span>' +
+        '<button class="btn ghost small" data-act="remove" data-id="' + r.id + '">Remove</button></li>';
+    }).join('');
+    var others = C.recipes.filter(function (r) { return !inDinner(r.id); });
+    var sched = scheduleFor(items);
+    return '<div class="stats">' + stat(fmtMin(sched.total), 'Start to table') + stat(fmtMin(sched.handsOn), 'Hands-on') + '</div>' +
+      '<ul class="dish-list">' + list + '</ul>' +
+      (others.length ? '<section class="section"><h2>Add a dish</h2><div class="chips">' + others.map(function (r) {
+        return '<button class="chip" data-act="add" data-id="' + r.id + '">+ ' + esc(r.name) + '</button>';
+      }).join('') + '</div></section>' : '') +
+      nextRow(null, 'have', 'What do you have');
+  }
+  function stat(v, k) { return '<div class="stat"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>'; }
+
+  function stepHave(items) {
+    var need = neededIngredients(items).filter(function (e) { return e.key !== 'water'; });
+    var groups = byAisle(need.map(function (e) {
+      return { e: e, aisle: (C.pantry[e.key] || {}).aisle || 'Other' };
+    }));
+    var missing = need.filter(function (e) { return !state.have.has(e.key); }).length;
+    return '<p class="lede" style="margin-bottom:20px;color:var(--ink-2)">Tick everything you already have at home. The rest goes on the shopping list.</p>' +
+      '<div class="row" style="margin-bottom:18px"><span class="muted small" id="have-count">' + plural(missing, 'thing') + ' to buy</span><span class="spacer"></span>' +
+      '<button class="btn ghost small" data-act="have-all">I have everything</button><button class="btn ghost small" data-act="have-none">Clear</button></div>' +
+      '<div class="checklist cols">' + groups.map(function (g) {
+        return '<div class="aisle"><h3>' + g.aisle + '</h3>' + g.items.map(function (x) {
+          var e = x.e, line = shopLine(e);
+          var has = state.have.has(e.key);
+          return '<label class="check"><input type="checkbox" data-act="have-check" data-key="' + esc(e.key) + '"' + (has ? ' checked' : '') + '>' +
+            '<span class="what"><span>' + esc(line.text) + '</span><span class="for">' + esc(e.recipes.map(function (r) { return r.name; }).join(', ')) + '</span></span></label>';
+        }).join('') + '</div>';
+      }).join('') + '</div>' +
+      nextRow('', 'shop', 'Shopping list');
+  }
+
+  function shoppingList(items) {
+    var need = neededIngredients(items).filter(function (e) { return e.key !== 'water' && !state.have.has(e.key); });
+    return byAisle(need.map(function (e) { var l = shopLine(e); return { key: e.key, text: l.text, aisle: l.aisle }; }));
+  }
+  function shoppingText(items) {
+    var groups = shoppingList(items);
+    var lines = ['Shopping list: ' + dinnerName()];
+    groups.forEach(function (g) {
+      lines.push('', g.aisle);
+      g.items.forEach(function (x) { lines.push('- ' + x.text); });
+    });
+    return lines.join('\n');
+  }
+
+  function stepShop(items) {
+    var groups = shoppingList(items);
+    if (!groups.length) {
+      return '<div class="empty"><p>You have everything. Nothing to buy.</p><a class="btn primary" href="#/dinner/cook">Start cooking →</a></div>' + nextRow('have', null);
+    }
+    var count = groups.reduce(function (a, g) { return a + g.items.length; }, 0);
+    return '<div class="row" style="margin-bottom:20px"><span class="muted">' + plural(count, 'item') + '</span><span class="spacer"></span>' +
+      '<button class="btn primary" data-act="copy-list">Copy for notes</button>' +
+      (navigator.share ? '<button class="btn" data-act="share-list">Share…</button>' : '') + '</div>' +
+      '<div class="checklist cols">' + groups.map(function (g) {
+        return '<div class="aisle"><h3>' + g.aisle + '</h3>' + g.items.map(function (x) {
+          var b = state.bought.has(x.key);
+          return '<label class="check' + (b ? ' done' : '') + '"><input type="checkbox" data-act="bought" data-key="' + esc(x.key) + '"' + (b ? ' checked' : '') + '>' +
+            '<span class="what"><span>' + esc(x.text) + '</span></span></label>';
+        }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<section class="section no-print"><h2>As text</h2><p class="muted small" style="margin:-8px 0 12px">Paste straight into Notes, Keep or a message.</p><div class="copy-box">' + esc(shoppingText(items)) + '</div></section>' +
+      nextRow('have', 'cook', 'Cook');
+  }
+
+  function stepCook(items) {
+    var sched = scheduleFor(items);
+    var serveAt = parseClock(state.dinnerAt);
+    var startClock = serveAt == null ? null : serveAt - sched.total;
+    function when(t) { return startClock == null ? '+' + t + ' min' : clock(startClock, t); }
+    var run = sched.steps.map(function (s) {
+      var f = factorOf(s.recipe, s.servings);
+      var done = state.done.has(s.uid);
+      var hands = { full: 'hands-on', light: 'check every few min', none: 'on its own' }[s.hands || 'none'];
+      return '<li class="' + (done ? 'done' : '') + '"><input type="checkbox" data-act="done" data-key="' + esc(s.uid) + '"' + (done ? ' checked' : '') + ' aria-label="Done: ' + esc(s.title) + '">' +
+        '<span class="when">' + when(s.start) + '</span>' +
+        '<div class="t"><b>' + esc(s.title) + '</b><p>' + stepText(s.recipe, s.text, f) + '</p>' +
+        '<span class="sub"><i class="dot" style="--c:' + colorVar(s.recipe) + '"></i>' + esc(s.recipe.name) + ' · ' + esc(s.lane.label) + ' · ' + s.duration + ' min · ' + hands + '</span></div></li>';
+    }).join('');
+    return '<div class="stats">' +
+      '<div class="stat"><div class="k" style="margin-bottom:6px">Dinner at</div><input class="time-input" type="time" id="dinner-at" value="' + esc(state.dinnerAt) + '"></div>' +
+      stat(startClock == null ? fmtMin(sched.total) : clock(startClock, 0), startClock == null ? 'Start to table' : 'Start cooking') +
+      stat(fmtMin(sched.handsOn), 'Hands-on') +
+      '<span class="spacer"></span><button class="btn ghost small" data-act="print">Print</button></div>' +
+      '<section><h2 style="margin-bottom:6px">Kitchen score</h2><p class="muted small" style="margin-bottom:14px">Every lane is a piece of kitchen kit. Read top to bottom. Tap a block for the whole step.</p>' +
+      renderScore(sched, startClock) + '</section>' +
+      '<section class="section" style="margin-top:28px"><div class="row" style="margin-bottom:14px"><h2>Step by step</h2><span class="spacer"></span>' +
+      (state.done.size ? '<button class="btn ghost small" data-act="done-reset">Reset ticks</button>' : '') + '</div>' +
+      '<ol class="run">' + run + '</ol></section>' +
+      nextRow('shop', null);
+  }
+
+  function notFound() {
+    return '<div class="page-head"><h1>Not found</h1><p class="lede"><a href="#/">Back home</a></p></div>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Router                                                               */
+  /* ------------------------------------------------------------------ */
+  function render(keepScroll) {
+    var parts = location.hash.replace(/^#\/?/, '').split('/');
+    var page = parts[0] || '', arg = parts[1] || '';
+    var html, nav = page;
+    if (page === '') html = pageHome();
+    else if (page === 'inspire') html = pageInspire();
+    else if (page === 'recipes' && arg) { html = pageRecipe(arg); }
+    else if (page === 'recipes') html = pageRecipes();
+    else if (page === 'menu') { html = pageMenu(arg); nav = ''; }
+    else if (page === 'dinner') html = pageDinner(arg);
+    else html = notFound();
+
+    var y = window.scrollY;
+    app.innerHTML = html;
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      if (a.getAttribute('data-nav') === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var cnt = document.getElementById('dinner-count');
+    cnt.hidden = !state.dinner.items.length;
+    cnt.textContent = state.dinner.items.length;
+    var titles = { '': 'Cookbook', inspire: 'Inspire · Cookbook', recipes: 'Recipes · Cookbook', dinner: 'Dinner · Cookbook', menu: 'Menu · Cookbook' };
+    if (page === 'recipes' && recipeById[arg]) document.title = recipeById[arg].name + ' · Cookbook';
+    else document.title = titles[page] || 'Cookbook';
+    if (keepScroll) window.scrollTo(0, y);
+  }
+
+  window.addEventListener('hashchange', function () {
+    scheduleCache = {};
+    render(false);
+    window.scrollTo(0, 0);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Events                                                               */
+  /* ------------------------------------------------------------------ */
+  function rerender() { scheduleCache = {}; render(true); }
+
+  app.addEventListener('input', function (e) {
+    if (e.target.id === 'search') {
+      state.query = e.target.value;
+      document.getElementById('results').innerHTML = searchResults(state.query);
+    }
+  });
+  app.addEventListener('keydown', function (e) {
+    if (e.target.id === 'search' && e.key === 'Enter') {
+      var first = document.querySelector('#results a');
+      if (first) location.hash = first.getAttribute('href');
+    }
+  });
+
+  app.addEventListener('change', function (e) {
+    var t = e.target, act = t.getAttribute('data-act'), key = t.getAttribute('data-key');
+    if (t.id === 'dinner-at') { state.dinnerAt = t.value; save(); rerender(); return; }
+    if (act === 'have-check') { t.checked ? state.have.add(key) : state.have.delete(key); save(); rerender(); }
+    if (act === 'bought') { t.checked ? state.bought.add(key) : state.bought.delete(key); save(); t.closest('.check').classList.toggle('done', t.checked); }
+    if (act === 'done') { t.checked ? state.done.add(key) : state.done.delete(key); save(); t.closest('li').classList.toggle('done', t.checked); }
+  });
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.tagName === 'INPUT') return;
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id'), key = el.getAttribute('data-key');
+
+    switch (act) {
+      case 'add':
+        addToDinner(id);
+        toast(recipeById[id].name + ' added to dinner');
+        rerender(); break;
+      case 'remove':
+        removeFromDinner(id); rerender(); break;
+      case 'cook-menu':
+        if (state.dinner.menuId !== id) loadMenu(id);
+        location.hash = '#/dinner/have'; break;
+      case 'serv': {
+        var d = +el.getAttribute('data-d'), it = dinnerItem(id), r = recipeById[id];
+        var cur = it ? it.servings : (state.servings[id] || r.servings);
+        var nv = Math.max(1, Math.min(24, cur + d));
+        if (it) { it.servings = nv; save(); } else state.servings[id] = nv;
+        rerender(); break;
+      }
+      case 'have':
+        state.have.has(key) ? state.have.delete(key) : state.have.add(key);
+        save();
+        el.setAttribute('aria-pressed', state.have.has(key));
+        document.getElementById('ideas').innerHTML = ideas(); break;
+      case 'have-clear':
+        state.have = new Set(staples); save(); rerender(); break;
+      case 'mood':
+        state.mood.has(key) ? state.mood.delete(key) : state.mood.add(key);
+        el.setAttribute('aria-pressed', state.mood.has(key));
+        document.getElementById('ideas').innerHTML = ideas(); break;
+      case 'maxtime':
+        state.maxTime = key; rerender(); break;
+      case 'have-all':
+        neededIngredients(state.dinner.items).forEach(function (x) { state.have.add(x.key); }); save(); rerender(); break;
+      case 'have-none':
+        neededIngredients(state.dinner.items).forEach(function (x) { if (!(C.pantry[x.key] || {}).staple) state.have.delete(x.key); }); save(); rerender(); break;
+      case 'copy-list': {
+        var text = shoppingText(state.dinner.items);
+        var done = function () { toast('Shopping list copied'); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        else { fallbackCopy(text); done(); }
+        break;
+      }
+      case 'share-list':
+        navigator.share({ title: 'Shopping list', text: shoppingText(state.dinner.items) }).catch(function () {}); break;
+      case 'done-reset':
+        state.done.clear(); save(); rerender(); break;
+      case 'print':
+        window.print(); break;
+      case 'blk':
+        el.classList.toggle('open'); break;
+    }
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (err) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  render(false);
+})();
