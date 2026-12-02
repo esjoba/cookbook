@@ -18,6 +18,15 @@
         ],
         "createdAt": "2026-12-02T19:29:28.770Z",
         "reason": "user confirmed: asked for #fffdf9 primary and #fbf7ef secondary light backgrounds"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-02T19:29:48.376Z",
+        "reason": "user confirmed: asked for #fffdf9 primary and #fbf7ef secondary light backgrounds"
       }
     ]
   }
