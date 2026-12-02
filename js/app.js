@@ -80,7 +80,7 @@
     if (unit === 'g' || unit === 'ml') return q >= 100 ? Math.round(q / 10) * 10 : q >= 20 ? Math.round(q / 5) * 5 : Math.round(q);
     return Math.max(0.25, Math.round(q * 4) / 4);
   }
-  var UNIT_PL = { clove: 'cloves', can: 'cans', sachet: 'sachets', handful: 'handfuls', pinch: 'pinches', bunch: 'bunches' };
+  var UNIT_PL = { clove: 'cloves', can: 'cans', sachet: 'sachets', handful: 'handfuls', pinch: 'pinches', bunch: 'bunches', jar: 'jars' };
   function qtyValue(q) { return Array.isArray(q) ? q[1] : q; }
   function fmtQty(q, unit, f) {
     if (q == null) return '';
@@ -199,7 +199,7 @@
     });
     return order.map(function (k) { return byKey[k]; });
   }
-  var COUNT_UNITS = { '': 1, clove: 1, can: 1, sachet: 1, handful: 1, bunch: 1 };
+  var COUNT_UNITS = { '': 1, clove: 1, can: 1, sachet: 1, handful: 1, bunch: 1, jar: 1 };
   var SMALL_UNITS = { tsp: 1, tbsp: 1, pinch: 1 };
   function shopLine(e) {
     var info = C.pantry[e.key] || {};

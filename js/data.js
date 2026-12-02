@@ -165,6 +165,48 @@ window.COOKBOOK = {
     'asafoetida': { aisle: 'Spices' },
     'umami confetti': { aisle: 'Spices' },
     'chipotle chili': { aisle: 'Spices' },
+    'fennel': { aisle: 'Produce' },
+    'fresh rosemary': { aisle: 'Produce' },
+    'spring onions': { aisle: 'Produce' },
+    'celery': { aisle: 'Produce' },
+    'rhubarb': { aisle: 'Produce' },
+    'wood sorrel': { aisle: 'Produce' },
+    'fennel sausages': { aisle: 'Meat & fish' },
+    'pork mince': { aisle: 'Meat & fish' },
+    'beef mince': { aisle: 'Meat & fish' },
+    'pork neck': { aisle: 'Meat & fish' },
+    'tofu': { aisle: 'Dairy & chilled' },
+    'tipo 00 flour': { aisle: 'Pantry' },
+    'shaoxing wine': { aisle: 'Pantry' },
+    'cornflour': { aisle: 'Pantry' },
+    'doubanjiang': { aisle: 'Pantry' },
+    'chili oil': { aisle: 'Pantry' },
+    'balsamic vinegar': { aisle: 'Pantry' },
+    'canned tomatoes': { aisle: 'Pantry' },
+    'stock': { aisle: 'Pantry' },
+    'pasta': { aisle: 'Pantry' },
+    'black olives': { aisle: 'Pantry' },
+    'capers': { aisle: 'Pantry' },
+    'anchovies': { aisle: 'Pantry' },
+    'spaghetti': { aisle: 'Pantry' },
+    'white chocolate': { aisle: 'Pantry' },
+    'liquorice syrup': { aisle: 'Pantry' },
+    'almonds': { aisle: 'Pantry' },
+    'icing sugar': { aisle: 'Pantry' },
+    'vanilla sugar': { aisle: 'Pantry' },
+    'baking soda': { aisle: 'Pantry' },
+    'apple juice': { aisle: 'Pantry' },
+    'fennel seeds': { aisle: 'Spices' },
+    'sichuan peppercorns': { aisle: 'Spices' },
+    'five-spice': { aisle: 'Spices' },
+    'dried basil': { aisle: 'Spices' },
+    'dried oregano': { aisle: 'Spices' },
+    'peperoncino': { aisle: 'Spices' },
+    'bbq seasoning': { aisle: 'Spices' },
+    'liquorice powder': { aisle: 'Spices' },
+    'vanilla pod': { aisle: 'Spices' },
+    'red wine': { aisle: 'Other' },
+    'wood chips': { aisle: 'Other' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -1033,6 +1075,323 @@ window.COOKBOOK = {
       notes: [
         { title: 'Why smack it', text: 'Cracking instead of slicing gives rough, broken surfaces that hold far more dressing.' },
         { title: 'Salt draws water', text: 'Ten minutes of salt pulls water out, so the dressing isn\'t diluted and the cucumber stays crunchy.' }
+      ]
+    },
+    /* ================================================================ */
+    /* Batch 2                                                            */
+    /* ================================================================ */
+    {
+      id: 'fennel-sausage-pasta',
+      name: 'Fennel sausage pasta with rosemary',
+      color: 'birch',
+      servings: 4,
+      tags: ['pasta', 'pork', 'weekend', 'comforting'],
+      intro: 'Pasta alla norcina: fresh garganelli in a creamy sauce of fennel sausage, sliced fennel, chilli and fresh rosemary.',
+      source: { name: 'Angela Hartnett · BBC Food', url: 'https://www.bbc.co.uk/food/recipes/pasta_angela_hartnett_86921' },
+      ingredients: [
+        { key: 'eggs', qty: 9, unit: '', name: 'egg yolk', plural: 'medium egg yolks' },
+        { key: 'tipo 00 flour', qty: 300, unit: 'g', name: '00 flour' },
+        { key: 'semolina flour', qty: null, name: 'semolina flour, for dusting' },
+        { key: 'olive oil', qty: 2, unit: 'tbsp' },
+        { key: 'onion', qty: 1, unit: '', name: 'white onion', plural: 'white onions', note: 'finely chopped' },
+        { key: 'garlic', qty: 2, unit: 'clove', note: 'chopped' },
+        { key: 'fennel', qty: [0.5, 1], unit: '', name: 'fennel bulb', note: 'cored and finely sliced' },
+        { key: 'fennel sausages', qty: 4, unit: '', name: 'Italian fennel sausages', note: 'meat squeezed from the skins' },
+        { key: 'chili flakes', qty: [0.5, 1], unit: 'tsp', name: 'dried chilli flakes' },
+        { key: 'fennel seeds', qty: [0.5, 1], unit: 'tsp' },
+        { key: 'fresh rosemary', qty: 2, unit: '', name: 'sprigs fresh rosemary', note: 'leaves chopped' },
+        { key: 'white wine', qty: [1, 1.5], unit: 'dl' },
+        { key: 'cream', qty: 1.5, unit: 'dl', name: 'double cream' },
+        { key: 'parmesan', qty: 50, unit: 'g', note: 'grated, plus extra to serve' },
+        { key: 'salt', qty: null, name: 'salt and black pepper' }
+      ],
+      steps: [
+        { id: 'dough', title: 'Pasta dough', text: 'Blitz {eggs} and {tipo 00 flour} in a food processor until it comes together. Wrap.', equipment: 'board', duration: 5, hands: 'full' },
+        { id: 'chill', title: 'Rest the dough', text: 'In the fridge for at least an hour.', equipment: 'counter', duration: 60, hands: 'none', after: ['dough'], holds: 240 },
+        { id: 'roll', title: 'Roll & shape garganelli', text: 'Roll through a pasta machine to setting 5, dusting with {semolina flour}. Cut 4–5 cm squares, lay each as a diamond on a gnocchi board and roll it around a wooden spoon handle into a ridged tube. Lay on a semolina-dusted tray.', equipment: 'board', duration: 30, hands: 'full', after: ['chill'] },
+        { id: 'dry', title: 'Rest the pasta', text: '30 min to 1 hour before cooking.', equipment: 'counter', duration: 30, hands: 'none', after: ['roll'], holds: 30 },
+        { id: 'prep', title: 'Sauce prep', text: 'Chop {onion}, {garlic} and {fresh rosemary}. Slice {fennel}. Squeeze {fennel sausages} from their skins. Grate {parmesan}.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'soften', title: 'Soften the veg', text: 'Sauté pan, medium, {olive oil}. Onion, garlic and fennel 5 min until soft.', equipment: 'pan', duration: 5, hands: 'light', after: ['prep'] },
+        { id: 'sausage', title: 'Brown the sausage', text: 'Add the sausage meat and cook until golden. Add {chili flakes}, {fennel seeds} and rosemary for 2 min.', equipment: 'pan', duration: 8, hands: 'full', after: ['soften'] },
+        { id: 'sauce', title: 'Wine & cream', text: 'Pour in {white wine} and reduce by half. Add {cream} for 1–2 min, then the parmesan. Season with {salt}.', equipment: 'pan', duration: 6, hands: 'light', after: ['sausage'], holds: 15 },
+        { id: 'boil', title: 'Boil water', text: 'Large pan of salted water on to boil.', equipment: 'pot', duration: 10, hands: 'none' },
+        { id: 'cook', title: 'Cook pasta', text: 'Fresh garganelli need only 2–3 min.', equipment: 'pot', duration: 3, hands: 'light', after: ['boil', 'dry'] },
+        { id: 'toss', title: 'Toss & serve', text: 'A splash of pasta water into the sauce, then the pasta. Stir until coated. Serve in warm bowls with extra parmesan.', equipment: 'pan', duration: 2, hands: 'full', after: ['sauce', 'cook'] }
+      ],
+      notes: [
+        { title: 'Yolks only', text: 'A yolk-rich dough is silky and golden and holds the garganelli ridges well.' },
+        { title: 'Ridges hold sauce', text: 'Rolling the squares over a gnocchi board gives the tubes ridges that catch the creamy sausage sauce.' },
+        { title: 'Short on time', text: 'Dried penne or garganelli work too. Cook them by the packet and skip the dough steps.' }
+      ]
+    },
+
+    {
+      id: 'mapo-tofu',
+      name: 'Mapo tofu',
+      color: 'clay',
+      servings: 2,
+      tags: ['tofu', 'pork', 'spicy', 'quick', 'weeknight'],
+      intro: 'Sichuan classic: soft tofu in a fiery, numbing doubanjiang sauce with minced pork and toasted Sichuan pepper.',
+      source: { name: 'Omnivore\'s Cookbook', url: 'https://omnivorescookbook.com/authentic-mapo-tofu/' },
+      ingredients: [
+        { key: 'pork mince', qty: 115, unit: 'g', name: 'minced pork', note: 'or beef or chicken' },
+        { key: 'shaoxing wine', qty: 2, unit: 'tsp' },
+        { key: 'soy sauce', qty: 1, unit: 'tsp', name: 'light soy sauce' },
+        { key: 'ginger', qty: 0.5, unit: 'tsp', name: 'minced ginger' },
+        { key: 'cornflour', qty: 1, unit: 'tsp', name: 'cornflour (cornstarch)' },
+        { key: 'sichuan peppercorns', qty: 2, unit: 'tsp' },
+        { key: 'neutral oil', qty: 1, unit: 'tbsp', name: 'peanut or vegetable oil' },
+        { key: 'doubanjiang', qty: 3, unit: 'tbsp', note: '2 for less salt and heat' },
+        { key: 'spring onions', qty: 2, unit: '', name: 'spring onion', plural: 'spring onions', note: 'sliced' },
+        { key: 'tofu', qty: 1, unit: '', name: 'block firm or medium-firm tofu', plural: 'blocks firm tofu', note: '1.5 cm cubes' },
+        { key: 'chicken stock', qty: 2.4, unit: 'dl', name: 'low-sodium chicken stock', note: 'or water' },
+        { key: 'chili oil', qty: 2, unit: 'tsp', name: 'chilli oil' },
+        { key: 'five-spice', qty: 0.25, unit: 'tsp', name: 'five-spice powder' },
+        { key: 'sugar', qty: 1, unit: 'tsp' }
+      ],
+      steps: [
+        { id: 'mix', title: 'Season the pork', text: 'Mix {pork mince} with {shaoxing wine}, {soy sauce} and {ginger}. Stir {cornflour} into 1 tbsp water and set aside.', equipment: 'board', duration: 4, hands: 'full' },
+        { id: 'prep', title: 'Cut tofu & onion', text: 'Cut {tofu} into 1.5 cm cubes. Slice {spring onions}.', equipment: 'board', duration: 4, hands: 'full' },
+        { id: 'pepper', title: 'Toast the peppercorns', text: 'Large non-stick pan, medium-high: {neutral oil} and {sichuan peppercorns} until the peppercorns are dark and crisp. Lift them out onto paper towel and keep the oil.', equipment: 'pan', duration: 3, hands: 'full' },
+        { id: 'pork', title: 'Pork & doubanjiang', text: 'Medium heat: pork and {doubanjiang}, breaking the meat into small bits until cooked and coated. Spring onion in for 1 min.', equipment: 'pan', duration: 5, hands: 'full', after: ['pepper', 'mix', 'prep'] },
+        { id: 'simmer', title: 'Simmer the tofu', text: 'Spread the tofu on top. Add {chili oil}, {five-spice} and {sugar}, pour in {chicken stock} and bring to a simmer. Cover and simmer on medium-low 8–10 min until the sauce has halved. Taste; salt if needed, a little more sugar if too hot.', equipment: 'pan', duration: 10, hands: 'none', after: ['pork'] },
+        { id: 'grind', title: 'Grind the pepper', text: 'Grind the toasted peppercorns in a mortar.', equipment: 'board', duration: 2, hands: 'full', after: ['pepper'], holds: 60 },
+        { id: 'thicken', title: 'Thicken & serve', text: 'Stir the cornflour mix again and swirl it in. Simmer until glossy. Top with spring onion and a pinch of ground Sichuan pepper. Serve with rice.', equipment: 'pan', duration: 2, hands: 'full', after: ['simmer', 'grind'] }
+      ],
+      notes: [
+        { title: 'Pepper twice', text: 'Frying the peppercorns flavours the oil; grinding the fried ones over the top brings the fresh numbing tingle.' },
+        { title: 'Don\'t stir the tofu', text: 'Let it simmer on top of the sauce and fold gently at the end so the cubes stay whole.' }
+      ]
+    },
+
+    {
+      id: 'bolognese',
+      name: 'Bolognese',
+      color: 'clay',
+      servings: 8,
+      tags: ['pasta', 'beef', 'for a crowd', 'make-ahead', 'comforting'],
+      intro: 'A big pot of slow ragù with milk, red wine, herbs and a single star anise, simmered until deep and rich.',
+      source: { name: 'Hannah Grant · TV 2', url: 'https://livsstil.tv2.dk/mad/opskrift/hannahs-bolognese' },
+      ingredients: [
+        { key: 'beef mince', qty: 400, unit: 'g', name: 'minced beef' },
+        { key: 'carrots', qty: 4, unit: '', name: 'carrot', plural: 'carrots' },
+        { key: 'onion', qty: 2, unit: '', name: 'onion', plural: 'onions' },
+        { key: 'celery', qty: 3, unit: '', name: 'celery stalks' },
+        { key: 'garlic', qty: 3, unit: 'clove' },
+        { key: 'olive oil', qty: 3, unit: 'tbsp' },
+        { key: 'dried basil', qty: 1, unit: 'tbsp' },
+        { key: 'dried oregano', qty: 2, unit: 'tsp' },
+        { key: 'dried thyme', qty: 1, unit: 'tsp' },
+        { key: 'bay leaves', qty: 4, unit: '', name: 'bay leaves' },
+        { key: 'fresh rosemary', qty: 2, unit: '', name: 'sprigs rosemary' },
+        { key: 'tomato paste', qty: 80, unit: 'g' },
+        { key: 'milk', qty: 2.5, unit: 'dl', name: 'whole milk' },
+        { key: 'red wine', qty: 3, unit: 'dl' },
+        { key: 'balsamic vinegar', qty: [1, 2], unit: 'tbsp', name: 'balsamic' },
+        { key: 'canned tomatoes', qty: 2, unit: 'can', name: 'chopped tomatoes' },
+        { key: 'stock', qty: 4, unit: 'dl', name: 'stock or broth' },
+        { key: 'star anise', qty: 1, unit: '' },
+        { key: 'sugar', qty: 1, unit: 'tsp', name: 'sugar or honey' },
+        { key: 'salt', qty: null, name: 'salt and pepper' },
+        { key: 'pasta', qty: 500, unit: 'g', name: 'pasta of your choice' }
+      ],
+      steps: [
+        { id: 'brown', title: 'Brown the beef', text: 'Brown {beef mince} well in a large pot with a little oil. Season with salt and pepper.', equipment: 'pot', duration: 8, hands: 'full' },
+        { id: 'veg', title: 'Chop the veg', text: 'Peel {carrots}, {onion} and {garlic}; clean {celery}. Blitz to fine bits in a food processor, or grate the carrot and chop the rest finely.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'saute', title: 'Soften with herbs', text: 'Add {olive oil} to the pot and cook the vegetables with {dried basil}, {dried oregano} and {dried thyme} over medium heat until soft.', equipment: 'pot', duration: 10, hands: 'light', after: ['brown', 'veg'] },
+        { id: 'paste', title: 'Toast tomato paste', text: 'Stir in {tomato paste} and let it toast.', equipment: 'pot', duration: 2, hands: 'full', after: ['saute'] },
+        { id: 'milk', title: 'Reduce the milk', text: 'Medium-high. Pour in {milk} and cook it away.', equipment: 'pot', duration: 8, hands: 'light', after: ['paste'] },
+        { id: 'wine', title: 'Reduce wine', text: 'Add {red wine} and {balsamic vinegar}; reduce to a third.', equipment: 'pot', duration: 10, hands: 'light', after: ['milk'] },
+        { id: 'simmer', title: 'Simmer', text: 'Add {canned tomatoes}, {stock}, {star anise}, {bay leaves} and {fresh rosemary}. Bring to the boil, stirring, then simmer with the lid ajar for at least 15–20 min, longer if you have time. Season with {sugar}, salt and pepper.', equipment: 'pot', duration: 40, hands: 'none', after: ['wine'], holds: 60 },
+        { id: 'boil', title: 'Boil water', text: 'Big pot of salted water on to boil.', equipment: 'pot', vessel: 'pasta', duration: 10, hands: 'none' },
+        { id: 'pasta', title: 'Cook pasta', text: 'Cook {pasta} as the packet says and serve with the sauce.', equipment: 'pot', vessel: 'pasta', duration: 10, hands: 'light', after: ['boil'] },
+        { id: 'serve', title: 'Serve', text: 'Fish out the bay leaves, rosemary and star anise. Serve over the pasta.', equipment: 'board', duration: 2, hands: 'full', after: ['simmer', 'pasta'] }
+      ],
+      notes: [
+        { title: 'Milk first', text: 'Cooking the milk into the meat makes it tender and rounds out the acidity of the wine and tomatoes.' },
+        { title: 'Star anise', text: 'One pod adds depth without tasting of liquorice. Take it out before serving.' },
+        { title: 'Longer is better', text: 'The minimum is 15–20 min, but an hour or more on a low simmer makes it richer. It freezes well.' }
+      ]
+    },
+
+    {
+      id: 'puttanesca',
+      name: 'Spaghetti alla puttanesca',
+      color: 'fjord',
+      servings: 4,
+      tags: ['pasta', 'quick', 'weeknight', 'spicy'],
+      intro: 'Olives, capers, anchovies, garlic and chilli simmered into tomatoes, finished with lemon zest and parsley.',
+      source: { name: 'DR Mad', url: 'https://www.dr.dk/mad/opskrift/spaghetti-alla-putanesca' },
+      ingredients: [
+        { key: 'black olives', qty: 1, unit: 'jar', name: 'black olives, pitted' },
+        { key: 'capers', qty: 1, unit: 'jar' },
+        { key: 'anchovies', qty: 1, unit: 'jar', name: 'anchovy fillets' },
+        { key: 'garlic', qty: 3, unit: 'clove' },
+        { key: 'peperoncino', qty: [1, 2], unit: '', name: 'dried peperoncino' },
+        { key: 'canned tomatoes', qty: 1, unit: 'can', name: 'peeled tomatoes' },
+        { key: 'lemon', qty: 1, unit: 'tbsp', name: 'grated lemon zest' },
+        { key: 'flat-leaf parsley', qty: 1, unit: 'handful', name: 'parsley' },
+        { key: 'olive oil', qty: null, name: 'a little olive oil' },
+        { key: 'spaghetti', qty: 500, unit: 'g' },
+        { key: 'brown sugar', qty: null, name: 'a pinch of cane sugar' },
+        { key: 'parmesan', qty: null, name: 'freshly grated parmesan, optional' }
+      ],
+      steps: [
+        { id: 'chop', title: 'Chop finely', text: 'Chop {black olives}, {capers}, {anchovies} and {garlic} very finely, each on its own.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'fry', title: 'Garlic & chilli', text: 'Warm {olive oil} in a sauté pan. Gently fry the garlic and {peperoncino}. Don\'t let the garlic brown.', equipment: 'pan', duration: 2, hands: 'full', after: ['chop'] },
+        { id: 'salty', title: 'Olives, capers, anchovies', text: 'Add the olives, capers and anchovies and fry a little, stirring. Add {canned tomatoes} and turn the heat down.', equipment: 'pan', duration: 3, hands: 'full', after: ['fry'] },
+        { id: 'simmer', title: 'Simmer', text: 'Simmer gently 15–20 min.', equipment: 'pan', duration: 18, hands: 'none', after: ['salty'] },
+        { id: 'boil', title: 'Boil water', text: 'Plenty of lightly salted water on to boil.', equipment: 'pot', duration: 10, hands: 'none' },
+        { id: 'pasta', title: 'Cook spaghetti', text: 'Cook {spaghetti}. Keep a cup of pasta water.', equipment: 'pot', duration: 10, hands: 'light', after: ['boil'] },
+        { id: 'finish', title: 'Finish & toss', text: 'Season the sauce with salt, pepper and {brown sugar}. Stir in chopped {flat-leaf parsley} and {lemon}, toss with the spaghetti, loosening with pasta water. {parmesan} if you like.', equipment: 'pan', duration: 2, hands: 'full', after: ['simmer', 'pasta'] }
+      ],
+      notes: [
+        { title: 'Your changes', text: 'One jar each of olives, capers and anchovies per batch. DR uses 200 g olives, 2 tbsp capers and 4–5 anchovies.' },
+        { title: 'Chop very fine', text: 'Finely chopped, the salty things melt into the sauce instead of sitting in chunks.' },
+        { title: 'A pinch of sugar', text: 'Balances canned tomatoes that lack sweetness against all that salt.' }
+      ]
+    },
+
+    {
+      id: 'pizza-dough',
+      name: 'Pizza dough',
+      color: 'ochre',
+      servings: 3,
+      yields: '3 pizzas',
+      tags: ['bread', 'pizza', 'baking', 'weekend'],
+      intro: 'Gorm\'s go-to dough with tipo 00 and semolina. Knead hard, then leave it alone so it rolls out thin.',
+      source: { name: 'Gorm Wisweh · DR', url: 'https://www.dr.dk/mad/artikel/gorms-pizzadej-en-fantastisk-god-og-nem-grunddej' },
+      ingredients: [
+        { key: 'water', qty: 2, unit: 'dl', name: 'cold water' },
+        { key: 'fresh yeast', qty: 10, unit: 'g', note: 'or sourdough starter' },
+        { key: 'sugar', qty: 1, unit: 'tsp' },
+        { key: 'tipo 00 flour', qty: 200, unit: 'g', name: 'flour, ideally tipo 00' },
+        { key: 'semolina flour', qty: 100, unit: 'g', name: 'semolina (coarse durum)' },
+        { key: 'olive oil', qty: 1, unit: 'tbsp' },
+        { key: 'salt', qty: 1, unit: 'tsp' }
+      ],
+      steps: [
+        { id: 'start', title: 'Start the dough', text: 'Dissolve {fresh yeast} and {sugar} in {water}. Stir in half the {tipo 00 flour} and the {semolina flour} until smooth.', equipment: 'board', duration: 3, hands: 'full' },
+        { id: 'knead', title: 'Knead', text: 'Add {salt} and {olive oil}, then the rest of the flour in two goes (more 00 if it is wet). Knead hard for 10–15 min until smooth, elastic and shiny when you cut into it.', equipment: 'board', duration: 14, hands: 'full', after: ['start'] },
+        { id: 'rise', title: 'Rise in the fridge', text: 'About an hour, or until doubled. Best made the day before.', equipment: 'counter', duration: 60, hands: 'none', after: ['knead'], holds: 1200 },
+        { id: 'balls', title: 'Shape balls', text: 'Cut into 160 g pieces. Fold each in towards one point until the surface is smooth and taut; it should spring back when pressed.', equipment: 'board', duration: 5, hands: 'full', after: ['rise'] },
+        { id: 'rest', title: 'Rest the balls', text: '30 min to 1 hour on a tray. Don\'t knead again before rolling out.', equipment: 'counter', duration: 45, hands: 'none', after: ['balls'], holds: 30 }
+      ],
+      notes: [
+        { title: 'Don\'t knead twice', text: 'Kneading the balls again just before rolling tightens the gluten and the dough keeps shrinking back. Let it relax.' },
+        { title: 'Fresh mozzarella', text: 'Use fresh mozzarella, even the cheap supermarket kind, not pre-grated pizza cheese.' },
+        { title: 'Less is more', text: 'Spread toppings side by side rather than piled up, so everything bakes through.' }
+      ]
+    },
+
+    {
+      id: 'pulled-pork',
+      name: 'Pulled pork',
+      color: 'birch',
+      servings: 6,
+      tags: ['pork', 'slow', 'weekend', 'for a crowd', 'bbq'],
+      intro: 'Pork neck rubbed the day before and cooked low at 110 °C for 10–12 hours, until it pulls apart.',
+      source: { name: 'Gastromand', url: 'https://gastromand.dk/pulled-pork-burger/' },
+      ingredients: [
+        { key: 'pork neck', qty: 2, unit: 'kg', name: 'pork neck fillet' },
+        { key: 'salt', qty: 2, unit: 'tbsp' },
+        { key: 'brown sugar', qty: 3, unit: 'tbsp', name: 'cane sugar' },
+        { key: 'paprika', qty: 3, unit: 'tbsp', name: 'sweet paprika' },
+        { key: 'bbq seasoning', qty: 2, unit: 'tbsp', name: 'barbecue seasoning' },
+        { key: 'cayenne', qty: 1, unit: 'tbsp', name: 'cayenne pepper' },
+        { key: 'chilli powder', qty: 1, unit: 'tbsp', name: 'dried chilli powder' },
+        { key: 'ground cumin', qty: 1, unit: 'tbsp' },
+        { key: 'apple juice', qty: null, name: 'a little apple juice' },
+        { key: 'wood chips', qty: null, name: 'wood chips for smoke, if grilling' }
+      ],
+      steps: [
+        { id: 'rub', title: 'Rub & wrap', text: 'Mix {salt}, {brown sugar}, {paprika}, {bbq seasoning}, {cayenne}, {chilli powder} and {ground cumin}. Rub it all over {pork neck}, keeping some back for serving. Wrap in cling film.', equipment: 'board', duration: 10, hands: 'full' },
+        { id: 'fridge', title: 'Overnight in the fridge', text: 'Until the next day.', equipment: 'counter', duration: 720, hands: 'none', after: ['rub'], holds: 720 },
+        { id: 'cook', title: 'Low and slow', text: '110 °C in the oven, or a kettle grill held at 110 °C with a little smoke at the start. 10–12 hours, until the core reaches 93 °C. If dinner is hours away, take it out at 90 °C and wrap in foil.', equipment: 'oven', duration: 660, hands: 'none', after: ['fridge'], holds: 120 },
+        { id: 'pull', title: 'Pull', text: 'Pull the meat apart with two forks. Pour over a little {apple juice} and dust with the saved rub.', equipment: 'board', duration: 10, hands: 'full', after: ['cook'] }
+      ],
+      notes: [
+        { title: 'Low heat does the work', text: 'Hours at 110 °C melt the fat and break down the sinew so only tender meat is left.' },
+        { title: '93 °C to pull', text: 'At 93 °C in the core the meat falls apart. Take it out earlier only if it has to wait.' },
+        { title: 'Smoke early', text: 'Raw meat takes up smoke best, so add wood chips at the start if grilling.' }
+      ]
+    },
+
+    {
+      id: 'liquorice-cake',
+      name: 'Liquorice cake with white chocolate & rhubarb',
+      color: 'heather',
+      servings: 8,
+      tags: ['dessert', 'sweet', 'baking', 'make-ahead'],
+      intro: 'Dense liquorice and white chocolate cake, served in pieces with whipped lemony white chocolate cream and vanilla-pickled rhubarb.',
+      source: { name: 'TV 2', url: 'https://livsstil.tv2.dk/mad/opskrift/lakridskage-med-hvid-chokolade-og-rabarber' },
+      ingredients: [
+        { key: 'butter', qty: 100, unit: 'g' },
+        { id: 'choc-cake', key: 'white chocolate', qty: 175, unit: 'g', note: '100 g melted, 75 g chopped' },
+        { id: 'sugar-cake', key: 'sugar', qty: 100, unit: 'g' },
+        { key: 'eggs', qty: 2, unit: '', name: 'egg', plural: 'eggs (M)' },
+        { key: 'liquorice powder', qty: 1, unit: 'tbsp', name: 'raw liquorice powder' },
+        { key: 'almonds', qty: 70, unit: 'g', note: 'blended fine' },
+        { key: 'liquorice syrup', qty: 2, unit: 'tbsp', name: 'sweet liquorice syrup' },
+        { id: 'choc-mousse', key: 'white chocolate', qty: 80, unit: 'g' },
+        { key: 'cream', qty: 2.5, unit: 'dl' },
+        { id: 'lemon-zest', key: 'lemon', qty: 0.5, unit: '', name: 'organic lemon', note: 'zest' },
+        { key: 'rhubarb', qty: 5, unit: '', name: 'rhubarb stalks' },
+        { key: 'vanilla pod', qty: 1, unit: '' },
+        { id: 'sugar-rhubarb', key: 'sugar', qty: 85, unit: 'g' },
+        { key: 'water', qty: 2, unit: 'dl' },
+        { id: 'lemon-juice', key: 'lemon', qty: 0.5, unit: '', note: 'juice' },
+        { key: 'wood sorrel', qty: null, name: 'wood sorrel, to serve' }
+      ],
+      steps: [
+        { id: 'rhubarb', title: 'Pickle the rhubarb', text: 'Cut {rhubarb} into bites and pack into a clean jar. Scrape {vanilla pod} and rub the seeds into a little of the {sugar-rhubarb}. Boil the pod, vanilla sugar, rest of the sugar, {water} and {lemon-juice} until the sugar dissolves. Pour over the rhubarb and lid.', equipment: 'saucepan', duration: 10, hands: 'full' },
+        { id: 'rhubarb-wait', title: 'Rhubarb steeps', text: 'Best after a day, or a couple.', equipment: 'counter', duration: 720, hands: 'none', after: ['rhubarb'], holds: 2880 },
+        { id: 'mousse', title: 'White chocolate cream', text: 'Chop {choc-mousse}. Heat {cream} to just below boiling and pour over in two goes, stirring until smooth. Stir in {lemon-zest} finely grated. Cover.', equipment: 'saucepan', vessel: 'cream', duration: 6, hands: 'full' },
+        { id: 'mousse-chill', title: 'Chill the cream', text: 'Overnight in the fridge.', equipment: 'counter', duration: 480, hands: 'none', after: ['mousse'], holds: 1440 },
+        { id: 'preheat', title: 'Preheat oven', text: '175 °C. Line a 23 cm springform with baking paper.', equipment: 'oven', duration: 15, hands: 'none' },
+        { id: 'melt', title: 'Melt butter & chocolate', text: 'Melt {butter} and 100 g of the {choc-cake} over a water bath. Let it cool a little.', equipment: 'saucepan', vessel: 'melt', duration: 6, hands: 'light' },
+        { id: 'batter', title: 'Make the batter', text: 'Whisk {sugar-cake}, {eggs} and {liquorice powder} light and airy. Stir in the chocolate mix, then {almonds}. Chop the remaining chocolate and fold in. Pour into the tin and drizzle {liquorice syrup} over the top in a thin stream.', equipment: 'board', duration: 10, hands: 'full', after: ['melt'] },
+        { id: 'bake', title: 'Bake', text: 'About 40 min at 175 °C.', equipment: 'oven', duration: 40, hands: 'none', after: ['batter', 'preheat'] },
+        { id: 'cake-chill', title: 'Chill the cake', text: 'In the fridge overnight.', equipment: 'counter', duration: 480, hands: 'none', after: ['bake'], holds: 1440 },
+        { id: 'serve', title: 'Assemble', text: 'Cut the cake into small pieces into glasses. Whip the cold chocolate cream stiff and pipe on top. Serve with the rhubarb and {wood sorrel}.', equipment: 'board', duration: 10, hands: 'full', after: ['cake-chill', 'mousse-chill', 'rhubarb-wait'] }
+      ],
+      notes: [
+        { title: 'Start the day before', text: 'Cake, cream and rhubarb all need a night in the fridge, so everything is made a day ahead and only assembled on the day.' },
+        { title: 'Cream sets, then whips', text: 'White chocolate stirred into hot cream sets overnight, then whips up like a mousse.' }
+      ]
+    },
+
+    {
+      id: 'liquorice-cookies',
+      name: 'Liquorice cookies',
+      color: 'heather',
+      servings: 12,
+      yields: '36 cookies',
+      tags: ['baking', 'sweet', 'quick'],
+      intro: 'Thin, crisp cookies with liquorice, white chocolate and almonds, stirred together with a spoon.',
+      source: { name: 'Gitte Hansen · Noget i ovnen', url: 'https://nogetiovnen.dk/cookies-med-lakrids-mandler-og-hvid-chokolade-saa-laekre/' },
+      ingredients: [
+        { key: 'icing sugar', qty: 2, unit: 'dl' },
+        { key: 'vanilla sugar', qty: 2, unit: 'tsp' },
+        { key: 'butter', qty: 60, unit: 'g', note: 'melted' },
+        { key: 'eggs', qty: 1, unit: '', name: 'egg', plural: 'eggs' },
+        { key: 'almonds', qty: 2, unit: 'handful', name: 'almonds, roughly chopped' },
+        { key: 'white chocolate', qty: 100, unit: 'g', note: 'roughly chopped' },
+        { key: 'wheat flour', qty: 1.5, unit: 'dl' },
+        { key: 'baking soda', qty: 0.5, unit: 'tsp' },
+        { key: 'liquorice powder', qty: 2, unit: 'tsp' },
+        { key: 'liquorice syrup', qty: 1, unit: 'tsp' },
+        { key: 'salt', qty: 1, unit: 'pinch' }
+      ],
+      steps: [
+        { id: 'preheat', title: 'Preheat oven', text: '175 °C fan (200 °C conventional). Line trays.', equipment: 'oven', duration: 12, hands: 'none' },
+        { id: 'mix', title: 'Mix the dough', text: 'Mix {icing sugar}, {liquorice powder} and {vanilla sugar}. Stir in {butter}, {liquorice syrup} and {eggs}. Add {white chocolate} and {almonds}. Mix {baking soda}, {salt} and {wheat flour} and stir in. A spoon is enough.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'scoop', title: 'Scoop', text: 'Small blobs with two teaspoons, spaced well apart. They spread.', equipment: 'board', duration: 6, hands: 'full', after: ['mix'] },
+        { id: 'bake', title: 'Bake', text: '7–8 min per tray.', equipment: 'oven', duration: 24, hands: 'light', after: ['scoop', 'preheat'] },
+        { id: 'cool', title: 'Cool', text: 'On a rack. They crisp as they cool.', equipment: 'counter', duration: 15, hands: 'none', after: ['bake'] }
+      ],
+      notes: [
+        { title: 'Swaps', text: 'Hazelnuts for almonds, dark chocolate for white, cocoa for liquorice powder. Or leave the extras out.' }
       ]
     }
   ]
