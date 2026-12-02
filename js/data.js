@@ -1455,7 +1455,7 @@ window.COOKBOOK = {
         { key: 'salt', qty: 1, unit: 'tsp', note: 'a small one' }
       ],
       steps: [
-        { id: 'prep', title: 'Prep the apples', text: 'Peel, core and cut {apples} into chunks. Squeeze {lemon}. Split {vanilla pod}.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'prep', title: 'Prep the apples', text: 'Don\'t peel {apples}. Just core them and cut into small chunks. Squeeze {lemon}. Split {vanilla pod}.', equipment: 'board', duration: 6, hands: 'full' },
         { id: 'cook', title: 'Cook slowly', text: 'Everything except the jam sugar into a pot: apples, lemon juice, vanilla pod, {vanilla sugar} and {salt}. Low heat, stirring every 5 min, until the apples start to soften.', equipment: 'saucepan', duration: 20, hands: 'light', after: ['prep'] },
         { id: 'sugar', title: 'Jam sugar', text: 'Add {jam sugar} and keep cooking, stirring now and then, until it has the consistency you want.', equipment: 'saucepan', duration: 10, hands: 'light', after: ['cook'] },
         { id: 'jar', title: 'Into a container', text: 'Fish out the vanilla pod and spoon into a container.', equipment: 'board', duration: 2, hands: 'full', after: ['sugar'], holds: 4320 }
