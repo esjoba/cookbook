@@ -232,6 +232,62 @@ main.bleed { max-width: none; padding: 0; }
 .note { border-top: 2px solid var(--accent); padding-top: 12px; display: grid; gap: 6px; }
 .note p { color: var(--ink-2); font-size: 0.93rem; }
 
+/* Recipes overview: swatch grid with sticky filters ------------------ */
+.filters {
+  position: sticky; top: 61px; z-index: 10; background: var(--bg);
+  display: grid; gap: 12px; padding: 14px 0 12px; margin-bottom: 28px; border-bottom: 1px solid var(--line);
+}
+.search-field input {
+  width: 100%; max-width: 420px; height: 42px; padding: 0 14px; border-radius: 21px;
+  border: 1px solid var(--line-strong); background: var(--bg); font-size: 0.95rem;
+}
+.search-field input:focus { outline: none; border-color: var(--accent); }
+.search-field input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-sep { width: 1px; height: 22px; background: var(--line-strong); margin: 0 6px; }
+.result-line { font-size: 0.85rem; color: var(--muted); }
+.linkish { border: 0; background: none; padding: 0; margin-left: 10px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: inherit; }
+
+.swatch-grid {
+  --cols: 4; --gx: 20px; --gy: 28px; --foot: 64px;
+  --col: calc((100cqw - (var(--cols) - 1) * var(--gx)) / var(--cols));
+  container-type: inline-size;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gy) var(--gx); grid-auto-flow: dense;
+}
+.swatch { display: flex; flex-direction: column; min-width: 0; }
+.swatch.wide { grid-column: span 2; }
+.swatch.tall { grid-row: span 2; }
+.swatch-fill {
+  display: block; position: relative; overflow: hidden; border-radius: 4px;
+  height: var(--col); background: color-mix(in srgb, var(--c) 42%, var(--bg));
+  transition: filter 150ms ease;
+}
+.swatch.tall .swatch-fill { height: calc(var(--col) * 2 + var(--gy) + var(--foot)); }
+.swatch-fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.swatch:hover .swatch-fill { filter: brightness(0.96); }
+.swatch-foot { height: var(--foot); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-top: 10px; }
+.swatch-foot > div { min-width: 0; display: grid; gap: 2px; }
+.swatch-name { text-decoration: none; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.swatch-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.swatch-time { font-size: 0.8rem; color: var(--muted); }
+.swatch-add { flex: none; border: 0; background: none; padding: 2px 0; color: var(--ink-2); font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+.swatch-add:hover { color: var(--accent); }
+.swatch-add.on { color: var(--accent); }
+.swatch-empty { grid-column: 1 / -1; padding: 48px 0; color: var(--ink-2); }
+.sentinel { height: 1px; }
+@media (max-width: 1000px) { .swatch-grid { --cols: 3; } }
+@media (max-width: 640px) {
+  .swatch-grid { --cols: 2; --gx: 12px; --gy: 20px; --foot: 78px; }
+  .swatch-foot { flex-direction: column; gap: 4px; }
+  .filters { gap: 10px; padding: 10px 0; margin-bottom: 20px; }
+  .search-field input { max-width: none; }
+  .filter-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-group { flex-wrap: nowrap; }
+  .filter-group .chip { white-space: nowrap; }
+}
+
 /* Recipe page: big name, three tabs, sticky widget ------------------- */
 .page-head h1 {
   margin: 0; color: var(--accent);

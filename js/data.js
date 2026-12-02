@@ -4,6 +4,8 @@
   Adding a recipe: copy one of the objects in `recipes` and edit it.
 
   Recipe fields worth knowing
+    cuisine indian | thai | italian | jamaican (the Recipes page filters by these)
+    tags    moods and categories; snack, salad, dessert, breakfast, pasta and bread are Recipes page filters
     source  { name, url } of the original author; shown as a link at the bottom of the recipe
     draft   true for recipes written for the cookbook that have not been cooked yet
     notes   "How it works" cards; a note titled "Your changes" records how you adapted the original
@@ -268,7 +270,7 @@ window.COOKBOOK = {
       name: 'Roast carrot & beet salad',
       color: 'sage',
       servings: 4,
-      tags: ['fresh', 'vegetarian', 'make-ahead', 'for a crowd'],
+      tags: ['fresh', 'vegetarian', 'make-ahead', 'for a crowd', 'salad'],
       intro: 'Sweet roasted roots with broad beans, salty feta, toasted walnuts and a sharp mustard vinaigrette. Built to wait, so it is the dish you finish first.',
       ingredients: [
         { key: 'carrots', qty: 4, unit: '', name: 'big carrot', plural: 'big carrots' },
@@ -307,10 +309,11 @@ window.COOKBOOK = {
     /* ---------------------------------------------------------------- */
     {
       id: 'gnocchi',
+      cuisine: 'italian',
       name: 'Creamy lemon gnocchi',
       color: 'clay',
       servings: 2,
-      tags: ['comforting', 'quick', 'vegetarian', 'weeknight'],
+      tags: ['comforting', 'quick', 'vegetarian', 'weeknight', 'pasta'],
       intro: 'Shop-bought gnocchi fried golden in butter, under a quick fresh spinach, pea and cream sauce lifted with lemon and parmesan.',
       ingredients: [
         { key: 'gnocchi', qty: 350, unit: 'g' },
@@ -522,6 +525,7 @@ window.COOKBOOK = {
     /* ================================================================ */
     {
       id: 'naan',
+      cuisine: 'indian',
       name: 'Naan breads',
       color: 'birch',
       servings: 4,
@@ -719,6 +723,7 @@ window.COOKBOOK = {
     /* ================================================================ */
     {
       id: 'tikka-masala',
+      cuisine: 'indian',
       name: 'Chicken tikka masala',
       color: 'clay',
       servings: 6,
@@ -788,6 +793,7 @@ window.COOKBOOK = {
 
     {
       id: 'eggplant-curry',
+      cuisine: 'indian',
       name: 'South Indian eggplant curry',
       color: 'heather',
       servings: 4,
@@ -942,6 +948,7 @@ window.COOKBOOK = {
 
     {
       id: 'jerk-fish',
+      cuisine: 'jamaican',
       name: 'Jamaican jerk fish',
       color: 'clay',
       servings: 4,
@@ -976,6 +983,7 @@ window.COOKBOOK = {
 
     {
       id: 'samosas',
+      cuisine: 'indian',
       name: 'Samosas',
       color: 'ochre',
       servings: 6,
@@ -1090,6 +1098,7 @@ window.COOKBOOK = {
     /* ================================================================ */
     {
       id: 'fennel-sausage-pasta',
+      cuisine: 'italian',
       name: 'Fennel sausage pasta with rosemary',
       color: 'birch',
       servings: 4,
@@ -1174,6 +1183,7 @@ window.COOKBOOK = {
 
     {
       id: 'bolognese',
+      cuisine: 'italian',
       name: 'Bolognese',
       color: 'clay',
       servings: 8,
@@ -1224,6 +1234,7 @@ window.COOKBOOK = {
 
     {
       id: 'puttanesca',
+      cuisine: 'italian',
       name: 'Spaghetti alla puttanesca',
       color: 'fjord',
       servings: 4,
@@ -1262,6 +1273,7 @@ window.COOKBOOK = {
 
     {
       id: 'pizza-dough',
+      cuisine: 'italian',
       name: 'Pizza dough',
       color: 'ochre',
       servings: 3,
@@ -1375,7 +1387,7 @@ window.COOKBOOK = {
       color: 'heather',
       servings: 12,
       yields: '36 cookies',
-      tags: ['baking', 'sweet', 'quick'],
+      tags: ['baking', 'sweet', 'quick', 'dessert'],
       intro: 'Thin, crisp cookies with liquorice, white chocolate and almonds, stirred together with a spoon.',
       source: { name: 'Gitte Hansen · Noget i ovnen', url: 'https://nogetiovnen.dk/cookies-med-lakrids-mandler-og-hvid-chokolade-saa-laekre/' },
       ingredients: [
