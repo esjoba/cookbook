@@ -36,6 +36,7 @@
     servings: {}
   };
   state.dinner.items = state.dinner.items.filter(function (i) { return recipeById[i.id]; });
+  if (!state.dinner.people) state.dinner.people = commonServings(state.dinner.items) || 4;
   if (!store.get('spicesAtHome', false)) {
     spices.forEach(function (k) { state.have.add(k); });
     store.set('spicesAtHome', true);
@@ -164,10 +165,23 @@
   /* ------------------------------------------------------------------ */
   /* Dinner actions                                                       */
   /* ------------------------------------------------------------------ */
-  function addToDinner(id, servings) {
+  // Dinner is cooked for a number of people; every dish scales to it, except batch bakes
+  function commonServings(items) {
+    var n = {}, best = 0, bestN = 0;
+    items.forEach(function (i) { var r = recipeById[i.id]; if (r && !r.batch) n[i.servings] = (n[i.servings] || 0) + 1; });
+    Object.keys(n).forEach(function (v) { v = +v; if (n[v] > bestN || (n[v] === bestN && v > best)) { best = v; bestN = n[v]; } });
+    return best;
+  }
+  function dinnerServingsFor(r) { return r.batch ? r.servings : state.dinner.people; }
+  function setPeople(n) {
+    state.dinner.people = Math.max(1, Math.min(24, n));
+    state.dinner.items.forEach(function (i) { var r = recipeById[i.id]; if (!r.batch) i.servings = state.dinner.people; });
+    save();
+  }
+  function addToDinner(id) {
     var r = recipeById[id];
     if (!r || inDinner(id)) return;
-    state.dinner.items.push({ id: id, servings: servings || state.servings[id] || r.servings });
+    state.dinner.items.push({ id: id, servings: dinnerServingsFor(r) });
     state.dinner.menuId = null;
     state.done.clear();
     save();
@@ -180,7 +194,8 @@
   }
   function loadMenu(id) {
     var m = menuById[id];
-    state.dinner = { items: m.items.map(function (i) { return { id: i.id, servings: i.servings }; }), menuId: id };
+    var people = commonServings(m.items) || 4;
+    state.dinner = { people: people, items: m.items.map(function (i) { return { id: i.id, servings: recipeById[i.id].batch ? i.servings : people }; }), menuId: id };
     state.bought.clear(); state.done.clear();
     save();
   }
@@ -788,8 +803,10 @@
   }
   function dinnerHead(step) {
     var n = state.dinner.items.length;
+    var people = state.dinner.people;
     return '<header class="page-head"><h1>' + esc(dinnerName()) + '</h1>' +
-      (n ? '<p class="lede">' + n + (n === 1 ? ' dish' : ' dishes') + ', all ready at the same time.</p>' : '') + '</header>' + flowNav(step);
+      (n ? '<div class="dinner-meta"><span class="stepper"><button data-act="people" data-d="-1" aria-label="Fewer people">−</button><span>' + plural(people, 'person').replace('persons', 'people') + '</span><button data-act="people" data-d="1" aria-label="More people">+</button></span>' +
+        '<span class="muted">' + n + (n === 1 ? ' dish' : ' dishes') + ', all ready at the same time</span></div>' : '') + '</header>' + flowNav(step);
   }
   function emptyDinner() {
     return '<div class="empty"><p>No dishes yet. Start from a menu, or add recipes one by one.</p>' +
@@ -811,7 +828,7 @@
     var list = items.map(function (it) {
       var r = recipeById[it.id];
       return '<li><span class="name"><i class="dot" style="--c:' + colorVar(r) + '"></i><a href="#/recipes/' + r.id + '">' + esc(r.name) + '</a></span>' +
-        '<span class="stepper"><button data-act="serv" data-id="' + r.id + '" data-d="-1" aria-label="Fewer servings">−</button><span>' + servingsLabel(r, it.servings) + '</span><button data-act="serv" data-id="' + r.id + '" data-d="1" aria-label="More servings">+</button></span>' +
+        (r.batch ? '<span class="muted small">Makes ' + esc(r.yields || plural(r.servings, 'serving')) + '</span>' : '') +
         '<button class="btn ghost small" data-act="remove" data-id="' + r.id + '">Remove</button></li>';
     }).join('');
     var others = C.recipes.filter(function (r) { return !inDinner(r.id); });
@@ -1027,9 +1044,13 @@
         var d = +el.getAttribute('data-d'), it = dinnerItem(id), r = recipeById[id];
         var cur = it ? it.servings : (state.servings[id] || r.servings);
         var nv = Math.max(1, Math.min(24, cur + d));
-        if (it) { it.servings = nv; save(); } else state.servings[id] = nv;
+        if (it && !r.batch) setPeople(nv);
+        else if (it) { it.servings = nv; save(); }
+        else state.servings[id] = nv;
         rerender(); break;
       }
+      case 'people':
+        setPeople(state.dinner.people + (+el.getAttribute('data-d'))); rerender(); break;
       case 'type':
         if (state.insp.types.has(key)) state.insp.types.delete(key); else state.insp.types.add(key);
         refreshInspire(); break;

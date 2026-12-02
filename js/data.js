@@ -8,6 +8,7 @@
     tags    moods and categories; snack, salad, dessert, breakfast, pasta and bread are Recipes page filters
     source  { name, url } of the original author; shown as a link at the bottom of the recipe
     draft   true for recipes written for the cookbook that have not been cooked yet
+    batch   true for bakes made in a fixed batch; a dinner keeps their size instead of scaling to the number of people
     notes   "How it works" cards; a note titled "Your changes" records how you adapted the original
 
   Ingredient fields
@@ -587,6 +588,7 @@ window.COOKBOOK = {
 
     {
       id: 'cold-rise-buns',
+      batch: true,
       name: 'Cold-rise buns',
       color: 'ochre',
       servings: 6,
@@ -1364,6 +1366,7 @@ window.COOKBOOK = {
 
     {
       id: 'liquorice-cake',
+      batch: true,
       name: 'Liquorice cake with white chocolate & rhubarb',
       color: 'heather',
       servings: 8,
@@ -1408,6 +1411,7 @@ window.COOKBOOK = {
 
     {
       id: 'liquorice-cookies',
+      batch: true,
       name: 'Liquorice cookies',
       color: 'heather',
       servings: 12,
@@ -1444,6 +1448,7 @@ window.COOKBOOK = {
     /* ================================================================ */
     {
       id: 'granola',
+      batch: true,
       name: 'Homemade granola',
       color: 'ochre',
       servings: 10,
@@ -1479,6 +1484,7 @@ window.COOKBOOK = {
 
     {
       id: 'apple-compote',
+      batch: true,
       name: 'Apple compote',
       color: 'sage',
       servings: 6,
@@ -1601,6 +1607,7 @@ window.COOKBOOK = {
 
     {
       id: 'brunkager',
+      batch: true,
       name: 'Brunkager',
       color: 'birch',
       servings: 30,

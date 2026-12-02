@@ -396,6 +396,7 @@ main.bleed { max-width: none; padding: 0; }
 .flow a .n { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .flow a:hover { color: var(--ink); }
 .flow a[aria-current="step"] { color: var(--accent); border-bottom-color: var(--accent); }
+.dinner-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .next-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
 
 .dish-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
