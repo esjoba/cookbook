@@ -207,6 +207,13 @@ window.COOKBOOK = {
     'vanilla pod': { aisle: 'Spices' },
     'red wine': { aisle: 'Other' },
     'wood chips': { aisle: 'Other' },
+    'apples': { aisle: 'Produce' },
+    'mixed nuts': { aisle: 'Pantry' },
+    'mixed seeds': { aisle: 'Pantry' },
+    'oats': { aisle: 'Pantry' },
+    'spelt flakes': { aisle: 'Pantry' },
+    'coconut flakes': { aisle: 'Pantry' },
+    'jam sugar': { aisle: 'Pantry' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -1392,6 +1399,70 @@ window.COOKBOOK = {
       ],
       notes: [
         { title: 'Swaps', text: 'Hazelnuts for almonds, dark chocolate for white, cocoa for liquorice powder. Or leave the extras out.' }
+      ]
+    },
+    /* ================================================================ */
+    /* Breakfast staples                                                  */
+    /* ================================================================ */
+    {
+      id: 'granola',
+      name: 'Homemade granola',
+      color: 'ochre',
+      servings: 10,
+      yields: 'about 1 kg',
+      tags: ['breakfast', 'make-ahead', 'sweet', 'baking'],
+      intro: 'Nuts, seeds, oats and spelt flakes coated in bubbling honey butter with vanilla and cinnamon, baked golden and turned every five minutes.',
+      ingredients: [
+        { key: 'mixed nuts', qty: 200, unit: 'g', name: 'nuts', note: 'cashews, almonds, hazelnuts' },
+        { key: 'mixed seeds', qty: 200, unit: 'g', name: 'seeds & kernels', note: 'sunflower, pumpkin, linseed' },
+        { key: 'oats', qty: 200, unit: 'g', name: 'rolled oats' },
+        { key: 'spelt flakes', qty: 200, unit: 'g' },
+        { key: 'coconut flakes', qty: 50, unit: 'g' },
+        { key: 'salt', qty: 2, unit: 'tsp' },
+        { key: 'vanilla sugar', qty: 2, unit: 'tsp', note: 'heaped' },
+        { key: 'cinnamon', qty: 1, unit: 'tsp', note: 'heaped' },
+        { key: 'honey', qty: 100, unit: 'g' },
+        { key: 'butter', qty: 50, unit: 'g' }
+      ],
+      steps: [
+        { id: 'preheat', title: 'Preheat oven', text: '180 °C. Line baking trays.', equipment: 'oven', duration: 12, hands: 'none' },
+        { id: 'heat', title: 'Honey & butter', text: 'Heat {honey} and {butter} until it bubbles.', equipment: 'saucepan', duration: 5, hands: 'light' },
+        { id: 'mix', title: 'Chop & mix', text: 'Meanwhile, chop {mixed nuts} and mix them in a bowl with {mixed seeds}, {oats}, {spelt flakes}, {coconut flakes}, {salt}, {vanilla sugar} and {cinnamon}.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'coat', title: 'Coat & spread', text: 'Pour the hot honey butter over, mix well and spread out on the trays.', equipment: 'board', duration: 3, hands: 'full', after: ['heat', 'mix'] },
+        { id: 'bake', title: 'Bake', text: 'Bake at 180 °C, turning every 5 min. Expect it to be done after 15–20 min.', equipment: 'oven', duration: 18, hands: 'light', after: ['coat', 'preheat'] },
+        { id: 'cool', title: 'Cool', text: 'Leave to cool on the trays, then store in an airtight jar.', equipment: 'counter', duration: 20, hands: 'none', after: ['bake'] }
+      ],
+      notes: [
+        { title: 'Pour it hot', text: 'Bubbling honey butter runs thin and coats everything evenly. Let it cool and it clumps in one corner.' },
+        { title: 'Turn every 5 minutes', text: 'The edges of the tray brown first. Turning keeps the colour even, and the last few minutes go fast.' },
+        { title: 'Crisps as it cools', text: 'It is still a little soft straight out of the oven. It turns crunchy on the tray.' }
+      ]
+    },
+
+    {
+      id: 'apple-compote',
+      name: 'Apple compote',
+      color: 'sage',
+      servings: 6,
+      tags: ['breakfast', 'make-ahead', 'sweet'],
+      intro: 'Æblemos: apples cooked slowly with lemon and vanilla, then thickened with jam sugar until it has the consistency you like.',
+      ingredients: [
+        { key: 'apples', qty: 3, unit: '', name: 'apple', plural: 'apples', note: 'ideally Belle de Boskoop' },
+        { key: 'lemon', qty: 1, unit: '', name: 'very large lemon', note: 'juice' },
+        { key: 'jam sugar', qty: 80, unit: 'g' },
+        { key: 'vanilla pod', qty: 0.5, unit: '', name: 'vanilla pod' },
+        { key: 'vanilla sugar', qty: 2, unit: 'tsp' },
+        { key: 'salt', qty: 1, unit: 'tsp', note: 'a small one' }
+      ],
+      steps: [
+        { id: 'prep', title: 'Prep the apples', text: 'Peel, core and cut {apples} into chunks. Squeeze {lemon}. Split {vanilla pod}.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'cook', title: 'Cook slowly', text: 'Everything except the jam sugar into a pot: apples, lemon juice, vanilla pod, {vanilla sugar} and {salt}. Low heat, stirring every 5 min, until the apples start to soften.', equipment: 'saucepan', duration: 20, hands: 'light', after: ['prep'] },
+        { id: 'sugar', title: 'Jam sugar', text: 'Add {jam sugar} and keep cooking, stirring now and then, until it has the consistency you want.', equipment: 'saucepan', duration: 10, hands: 'light', after: ['cook'] },
+        { id: 'jar', title: 'Into a container', text: 'Fish out the vanilla pod and spoon into a container.', equipment: 'board', duration: 2, hands: 'full', after: ['sugar'], holds: 4320 }
+      ],
+      notes: [
+        { title: 'Boskoop apples', text: 'Tart and floury, they fall apart into a soft compote and keep a fresh sourness next to the sugar.' },
+        { title: 'Jam sugar last', text: 'Jam sugar contains pectin, which thickens. Added once the apples are soft, it sets the compote without cooking them to mush.' }
       ]
     }
   ]
