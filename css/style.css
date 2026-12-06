@@ -264,6 +264,10 @@ main.bleed { max-width: none; padding: 0; }
   transition: filter 150ms ease;
 }
 .swatch.tall .swatch-fill { height: calc(var(--col) * 2 + var(--gy) + var(--foot)); }
+/* menu card: a stripe per dish */
+.swatch-fill.menu-fill { display: flex; background: var(--bg); }
+.menu-fill span { flex: 1; background: color-mix(in srgb, var(--c) 42%, var(--bg)); }
+.menu-fill span + span { border-left: 2px solid var(--bg); }
 .swatch-fill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .swatch:hover .swatch-fill { filter: brightness(0.96); }
 .swatch-foot { height: var(--foot); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-top: 10px; }
@@ -278,7 +282,7 @@ main.bleed { max-width: none; padding: 0; }
 .sentinel { height: 1px; }
 @media (max-width: 1000px) { .swatch-grid { --cols: 3; } }
 @media (max-width: 640px) {
-  .swatch-grid { --cols: 2; --gx: 12px; --gy: 20px; --foot: 78px; }
+  .swatch-grid { --cols: 2; --gx: 12px; --gy: 20px; --foot: 96px; }
   .swatch-foot { flex-direction: column; gap: 4px; }
   .filters { gap: 10px; padding: 10px 0; margin-bottom: 20px; }
   .search-field input { max-width: none; }
