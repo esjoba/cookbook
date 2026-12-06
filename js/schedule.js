@@ -3,7 +3,7 @@
 
   Every dish is aimed to be ready at the same moment (serving time). Steps are
   placed backwards from there, as late as possible, while respecting:
-    - order inside a recipe ("after")
+    - order inside a recipe ("after"), and across dishes ("recipe:step") when both are on the menu
     - equipment: each pan/oven/board can hold one step at a time
     - your hands: one 'full' step at a time, plus one 'light' step alongside
   Steps whose result keeps (prep, dips, anything with a long `holds`) are then
@@ -35,7 +35,10 @@
     steps.forEach(function (s) { byUid[s.uid] = s; });
     steps.forEach(function (s) {
       (s.after || []).forEach(function (a) {
-        var p = byUid[s.recipe.id + ':' + a];
+        // 'other-recipe:step' waits for a step of another dish, when that dish is on the menu
+        var cross = a.indexOf(':') > 0;
+        var p = byUid[cross ? a : s.recipe.id + ':' + a];
+        if (!p && cross) return;
         if (!p) throw new Error('Unknown step "' + a + '" in ' + s.recipe.id);
         p.succ.push(s); s.pred.push(p);
       });

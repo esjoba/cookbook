@@ -4,7 +4,7 @@
   Adding a recipe: copy one of the objects in `recipes` and edit it.
 
   Recipe fields worth knowing
-    cuisine indian | thai | italian | jamaican (the Recipes page filters by these)
+    cuisine indian | thai | italian | jamaican | mexican (the Recipes page filters by these)
     tags    moods and categories; snack, salad, dessert, breakfast, pasta and bread are Recipes page filters
     source  { name, url } of the original author; shown as a link at the bottom of the recipe
     draft   true for recipes written for the cookbook that have not been cooked yet
@@ -24,7 +24,8 @@
     vessel     optional: steps sharing a vessel stay in the same pan
     duration   minutes
     hands      'full' (needs you), 'light' (check every few minutes), 'none' (runs on its own)
-    after      ids of steps that must finish first
+    after      ids of steps that must finish first; 'recipe-id:step-id' for a step in another dish
+               (only applies when both are in the same dinner)
     holds      minutes the result can wait before the next step / serving
 */
 window.COOKBOOK = {
@@ -231,6 +232,13 @@ window.COOKBOOK = {
     'mozzarella': { aisle: 'Dairy & chilled' },
     'blue cheese': { aisle: 'Dairy & chilled' },
     'fresh thyme': { aisle: 'Produce' },
+    'burrito pancakes': { aisle: 'Pantry' },
+    'cheddar': { aisle: 'Dairy & chilled' },
+    'lettuce': { aisle: 'Produce' },
+    'rice': { aisle: 'Pantry' },
+    'avocados': { aisle: 'Produce', plural: 'avocados' },
+    'black beans': { aisle: 'Pantry' },
+    'chicken': { aisle: 'Meat & fish' },
     'salt': { aisle: 'Spices', staple: true },
     'black pepper': { aisle: 'Spices', staple: true },
     'sugar': { aisle: 'Pantry', staple: true },
@@ -285,6 +293,18 @@ window.COOKBOOK = {
       items: [
         { id: 'roast-salad', servings: 4 },
         { id: 'gnocchi', servings: 2 }
+      ]
+    },
+    {
+      id: 'burritos',
+      name: 'Burritos',
+      intro: 'Slow-simmered refried beans, a fresh pico de gallo and smoky pan-fried chicken, rolled up with lime rice, cheddar, salad and avocado, then toasted golden in the pan.',
+      tags: ['burrito', 'mexican', 'sharing', 'weekend'],
+      items: [
+        { id: 'burrito-assembly', servings: 6 },
+        { id: 'refried-beans', servings: 6 },
+        { id: 'pico-de-gallo', servings: 6 },
+        { id: 'mexi-chicken', servings: 6 }
       ]
     }
   ],
@@ -1724,6 +1744,116 @@ window.COOKBOOK = {
       notes: [
         { title: 'Rough edges, crisp edges', text: 'Shaking the boiled potatoes in the colander frays the outside into a starchy mash, and that is what turns crunchy in the oven.' },
         { title: 'Boil until soft', text: 'Fully tender inside before roasting means fluffy middles; the oven only has to do the crust.' }
+      ]
+    },
+
+    /* ================================================================ */
+    /* Burritos                                                           */
+    /* ================================================================ */
+    {
+      id: 'burrito-assembly',
+      name: 'Burrito assembly',
+      cuisine: 'mexican',
+      color: 'ochre',
+      servings: 6,
+      yields: '6 burritos',
+      tags: ['burrito', 'sharing'],
+      intro: 'The base for burrito night: warm pancakes, lime and coriander rice, cheddar, crisp salad and avocado. Filled with the beans, pico de gallo and chicken, rolled up and toasted in the pan.',
+      ingredients: [
+        { key: 'burrito pancakes', qty: 6, unit: '' },
+        { key: 'cheddar', qty: 1, unit: 'block', name: 'cheddar cheese' },
+        { key: 'lettuce', qty: 1, unit: 'head', name: 'iceberg or romaine lettuce' },
+        { key: 'rice', qty: 1, unit: 'dl' },
+        { key: 'water', qty: 1.5, unit: 'dl', name: 'water for the rice' },
+        { key: 'limes', qty: 0.5, unit: '', name: 'lime' },
+        { key: 'fresh coriander', qty: null, name: 'chopped coriander' },
+        { key: 'avocados', qty: 2, unit: '' }
+      ],
+      steps: [
+        { id: 'rice-boil', title: 'Boil water', text: 'Bring {water} to the boil in a saucepan.', equipment: 'saucepan', duration: 4, hands: 'none' },
+        { id: 'rice-cook', title: 'Cook the rice', text: 'Add {rice}, turn down to a simmer and put the lid on. Time depends on the packet: ours takes 18 min.', equipment: 'saucepan', duration: 18, hands: 'none', after: ['rice-boil'] },
+        { id: 'rice', title: 'Dress the rice', text: 'Stir juice of {limes} and {fresh coriander} into the rice.', equipment: 'saucepan', duration: 2, hands: 'full', after: ['rice-cook'], holds: 60 },
+        { id: 'cheese-salad', title: 'Cheese & salad', text: 'Grate {cheddar}. Shred {lettuce}.', equipment: 'board', duration: 6, hands: 'full', holds: 60 },
+        { id: 'avocado', title: 'Slice avocado', text: 'Halve, stone and slice {avocados}.', equipment: 'board', duration: 3, hands: 'full', holds: 15 },
+        { id: 'warm', title: 'Warm the pancakes', text: 'Dry pan, medium heat, about 20 s per side. Keep {burrito pancakes} warm under a tea towel.', equipment: 'pan', duration: 5, hands: 'light', holds: 10 },
+        { id: 'roll', title: 'Fill & roll', text: 'Fill each pancake down the middle with rice, beans, chicken, cheese, salad, avocado and pico de gallo. Fold in the sides and roll up tightly.', equipment: 'board', duration: 6, hands: 'full', after: ['rice', 'cheese-salad', 'avocado', 'warm', 'refried-beans:season', 'pico-de-gallo:mix', 'mexi-chicken:fry'] },
+        { id: 'toast', title: 'Toast the burritos', text: 'Medium heat, seam side down first so they stay closed. 2–3 min per side until golden. In batches if the pan is full.', equipment: 'pan', duration: 12, hands: 'light', after: ['roll'] }
+      ]
+    },
+
+    /* ---------------------------------------------------------------- */
+    {
+      id: 'refried-beans',
+      name: 'Refried beans',
+      cuisine: 'mexican',
+      color: 'heather',
+      servings: 6,
+      tags: ['burrito', 'vegetarian', 'make-ahead'],
+      intro: 'Black beans simmered slowly with lime, cumin and coriander, mashed as they go.',
+      ingredients: [
+        { key: 'olive oil', qty: null },
+        { key: 'black beans', qty: 2, unit: 'can' },
+        { key: 'water', qty: 2, unit: 'dl' },
+        { key: 'limes', qty: 1, unit: '', name: 'lime' },
+        { id: 'lime-extra', key: 'limes', qty: 1, unit: '', name: 'lime', note: 'extra, for seasoning' },
+        { key: 'ground cumin', qty: 2, unit: 'tsp' },
+        { key: 'ground coriander', qty: 1, unit: 'tsp' },
+        { key: 'salt', qty: null, name: 'salt and pepper' }
+      ],
+      steps: [
+        { id: 'simmer', title: 'Simmer & mash', text: 'Add {olive oil}, {black beans}, {water}, juice of {limes}, {ground cumin}, {ground coriander} and {salt} to a pot. Simmer slowly for 30 min, stirring and mashing the beans now and then.', equipment: 'pot', duration: 30, hands: 'light', holds: 30 },
+        { id: 'season', title: 'Season the beans', text: 'Taste. Season with salt, pepper and juice from {lime-extra} if they need it.', equipment: 'pot', duration: 1, hands: 'full', after: ['simmer'], holds: 30 }
+      ]
+    },
+
+    /* ---------------------------------------------------------------- */
+    {
+      id: 'pico-de-gallo',
+      name: 'Pico de gallo',
+      cuisine: 'mexican',
+      color: 'clay',
+      servings: 6,
+      tags: ['burrito', 'fresh', 'vegetarian', 'quick', 'make-ahead'],
+      intro: 'Finely chopped red onion, tomato and coriander with lime. Ten minutes, and it keeps in the fridge.',
+      ingredients: [
+        { key: 'red onion', qty: 1, unit: '', note: 'finely chopped' },
+        { key: 'tomatoes', qty: 200, unit: 'g', note: 'finely chopped' },
+        { key: 'fresh coriander', qty: 0.5, unit: 'bunch', name: 'coriander', note: 'finely chopped' },
+        { key: 'limes', qty: 1, unit: '', name: 'lime' },
+        { key: 'ground cumin', qty: null },
+        { key: 'ground coriander', qty: null },
+        { key: 'salt', qty: null, name: 'salt and pepper' }
+      ],
+      steps: [
+        { id: 'chop', title: 'Chop', text: 'Finely chop {red onion}, {tomatoes} and {fresh coriander}.', equipment: 'board', duration: 8, hands: 'full' },
+        { id: 'mix', title: 'Mix & season', text: 'Stir in juice of {limes}. Season with {ground cumin}, {ground coriander}, {salt} to taste. Keeps in the fridge.', equipment: 'board', duration: 2, hands: 'full', after: ['chop'], holds: 240 }
+      ]
+    },
+
+    /* ---------------------------------------------------------------- */
+    {
+      id: 'mexi-chicken',
+      name: 'Pan-fried mexi-chicken',
+      cuisine: 'mexican',
+      color: 'fjord',
+      servings: 6,
+      tags: ['burrito', 'chicken', 'spicy'],
+      intro: 'Chicken in a cumin, oregano, thyme and chipotle rub, marinated and fried hard on high heat.',
+      ingredients: [
+        { key: 'chicken', qty: 600, unit: 'g' },
+        { key: 'olive oil', qty: null },
+        { key: 'salt', qty: 2, unit: 'tsp' },
+        { key: 'black pepper', qty: 2, unit: 'tsp', name: 'pepper' },
+        { key: 'ground cumin', qty: 2, unit: 'tsp' },
+        { key: 'ground coriander', qty: 1, unit: 'tsp' },
+        { key: 'dried oregano', qty: 1, unit: 'tsp', name: 'oregano' },
+        { key: 'dried thyme', qty: 1, unit: 'tsp', name: 'thyme' },
+        { key: 'chipotle chili', qty: [1, 2], unit: 'tsp' }
+      ],
+      steps: [
+        { id: 'rub', title: 'Cut & spice', text: 'Cut {chicken} into even pieces of about 100 g. Toss with {olive oil}, {salt}, {black pepper}, {ground cumin}, {ground coriander}, {dried oregano}, {dried thyme} and {chipotle chili}.', equipment: 'board', duration: 6, hands: 'full' },
+        { id: 'marinate', title: 'Marinate', text: 'At least 30 min.', equipment: 'counter', duration: 30, hands: 'none', after: ['rub'], holds: 240 },
+        { id: 'fry', title: 'Fry chicken', text: 'High heat, around 10 min in total, turning until browned all over and cooked through.', equipment: 'pan', duration: 10, hands: 'light', after: ['marinate'], holds: 10 }
       ]
     }
   ]

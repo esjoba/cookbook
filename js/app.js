@@ -88,7 +88,7 @@
     if (unit === 'g' || unit === 'ml') return q >= 100 ? Math.round(q / 10) * 10 : q >= 20 ? Math.round(q / 5) * 5 : Math.round(q);
     return Math.max(0.25, Math.round(q * 4) / 4);
   }
-  var UNIT_PL = { clove: 'cloves', can: 'cans', sachet: 'sachets', handful: 'handfuls', pinch: 'pinches', bunch: 'bunches', jar: 'jars' };
+  var UNIT_PL = { clove: 'cloves', can: 'cans', sachet: 'sachets', handful: 'handfuls', pinch: 'pinches', bunch: 'bunches', jar: 'jars', block: 'blocks', head: 'heads' };
   function qtyValue(q) { return Array.isArray(q) ? q[1] : q; }
   function fmtQty(q, unit, f) {
     if (q == null) return '';
@@ -221,7 +221,7 @@
     });
     return order.map(function (k) { return byKey[k]; });
   }
-  var COUNT_UNITS = { '': 1, clove: 1, can: 1, sachet: 1, handful: 1, bunch: 1, jar: 1 };
+  var COUNT_UNITS = { '': 1, clove: 1, can: 1, sachet: 1, handful: 1, bunch: 1, jar: 1, block: 1, head: 1 };
   var SMALL_UNITS = { tsp: 1, tbsp: 1, pinch: 1 };
   function shopLine(e) {
     var info = C.pantry[e.key] || {};
@@ -257,46 +257,37 @@
     sched.steps.forEach(function (s) { times[s.start] = 1; times[s.end] = 1; });
     times = Object.keys(times).map(Number).sort(function (a, b) { return a - b; });
 
-    var segs = [], y = 12; // room for the first time label
+    // Each stretch between two moments gets a base height from its length;
+    // fitScore() later stretches them so every block's text fits.
+    var segs = [];
     for (var i = 0; i < times.length - 1; i++) {
       var a = times[i], b = times[i + 1];
       var hands = sched.steps.some(function (s) { return s.load && s.start < b && s.end > a; });
       var compress = (b - a) >= COMPRESS && !hands;
-      var h = compress ? GAP : Math.max((b - a) * PX, MIN);
-      segs.push({ a: a, b: b, y: y, h: h, compress: compress });
-      y += h;
-    }
-    var height = y + 12;
-    function yOf(t) {
-      for (var j = 0; j < segs.length; j++) {
-        var s = segs[j];
-        if (t >= s.a && t <= s.b) return s.y + (t - s.a) / (s.b - s.a) * s.h;
-      }
-      return y;
+      segs.push([a, b, compress ? GAP : Math.max((b - a) * PX, MIN), compress ? 1 : 0]);
     }
     function label(t) { return startClock == null ? String(t) : clock(startClock, t); }
 
     var axis = '', rules = '', bands = '';
     times.forEach(function (t) {
-      axis += '<div class="tick" style="top:' + yOf(t) + 'px">' + label(t) + '</div>';
-      rules += '<div class="rule" style="top:' + yOf(t) + 'px"></div>';
+      axis += '<div class="tick" data-t="' + t + '">' + label(t) + '</div>';
+      rules += '<div class="rule" data-t="' + t + '"></div>';
     });
-    segs.forEach(function (s) {
-      if (!s.compress) return;
-      bands += '<div class="gap-band" style="top:' + (s.y + 6) + 'px;height:' + (s.h - 12) + 'px"></div>';
-      axis += '<div class="tick break" style="top:' + (s.y + s.h / 2) + 'px" title="' + (s.b - s.a) + ' minutes, shortened">≈</div>';
+    segs.forEach(function (sg, j) {
+      if (!sg[3]) return;
+      bands += '<div class="gap-band" data-seg="' + j + '"></div>';
+      axis += '<div class="tick break" data-seg="' + j + '" title="' + (sg[1] - sg[0]) + ' minutes, shortened">≈</div>';
     });
     sched.free.forEach(function (f) {
-      bands += '<div class="free-label" style="top:' + ((yOf(f.start) + yOf(f.end)) / 2) + 'px">~' + (f.end - f.start) + ' min free</div>';
+      bands += '<div class="free-label" data-a="' + f.start + '" data-b="' + f.end + '">~' + (f.end - f.start) + ' min free</div>';
     });
 
     var cols = sched.lanes.map(function (lane) {
       var blocks = sched.steps.filter(function (s) { return s.lane === lane; }).map(function (s) {
-        var top = yOf(s.start), h = Math.max(yOf(s.end) - top - 3, 22);
         var f = factorOf(s.recipe, s.servings);
         var meta = s.duration + ' min';
         return '<button type="button" class="blk ' + (s.hands || 'none') + (doneSet && doneSet.has(s.uid) ? ' done' : '') + '" data-act="blk" data-uid="' + esc(s.uid) + '" ' +
-          'style="top:' + top + 'px;height:' + h + 'px;--h:' + h + 'px;--c:' + colorVar(s.recipe) + '" ' +
+          'data-a="' + s.start + '" data-b="' + s.end + '" style="--c:' + colorVar(s.recipe) + '" ' +
           'title="' + esc(s.recipe.name + ': ' + s.title) + '">' +
           '<b>' + esc(s.title) + '</b>' +
           '<span class="txt">' + stepText(s.recipe, s.text, f) + '</span> ' +
@@ -311,7 +302,7 @@
 
     return '<div class="score-wrap"><div class="score" style="--lanes:' + sched.lanes.length + '">' +
       '<div class="score-head"><div></div>' + heads + '</div>' +
-      '<div class="score-body" style="height:' + height + 'px">' +
+      '<div class="score-body" data-segs="' + JSON.stringify(segs) + '">' +
       '<div class="axis">' + axis + '</div>' + cols + rules + bands +
       '</div></div></div>' +
       '<div class="legend">' +
@@ -321,6 +312,48 @@
       '<span><i class="sw none"></i>Runs on its own</span>' +
       '</div>';
   }
+
+  // Lay out a kitchen score so no block ever crops its text. Blocks are first
+  // measured at their natural height; any stretch of time that is too short for
+  // a block covering it is made taller, then everything is placed.
+  var SCORE_PAD = 12, BLK_GAP = 3;
+  function fitScore(body) {
+    var segs = JSON.parse(body.getAttribute('data-segs')).map(function (s) { return { a: s[0], b: s[1], h: s[2], gap: s[3] }; });
+    var blks = Array.prototype.slice.call(body.querySelectorAll('.blk'));
+    body.classList.add('measuring');
+    var need = blks.map(function (el) { return el.offsetHeight; });
+    body.classList.remove('measuring');
+    blks.forEach(function (el, i) {
+      var a = +el.getAttribute('data-a'), b = +el.getAttribute('data-b');
+      var span = segs.filter(function (s) { return s.a >= a && s.b <= b; });
+      var have = span.reduce(function (t, s) { return t + s.h; }, 0);
+      var want = need[i] + BLK_GAP + 1;
+      if (have > 0 && have < want) span.forEach(function (s) { s.h += (want - have) * s.h / have; });
+    });
+    var y = SCORE_PAD;
+    segs.forEach(function (s) { s.y = y; y += s.h; });
+    function yOf(t) {
+      for (var j = 0; j < segs.length; j++) {
+        var s = segs[j];
+        if (t >= s.a && t <= s.b) return s.y + (t - s.a) / (s.b - s.a) * s.h;
+      }
+      return y;
+    }
+    function at(sel, fn) { body.querySelectorAll(sel).forEach(fn); }
+    at('[data-t]', function (el) { el.style.top = yOf(+el.getAttribute('data-t')) + 'px'; });
+    at('.gap-band', function (el) { var s = segs[+el.getAttribute('data-seg')]; el.style.top = (s.y + 6) + 'px'; el.style.height = Math.max(s.h - 12, 0) + 'px'; });
+    at('.tick.break', function (el) { var s = segs[+el.getAttribute('data-seg')]; el.style.top = (s.y + s.h / 2) + 'px'; });
+    at('.free-label', function (el) { el.style.top = (yOf(+el.getAttribute('data-a')) + yOf(+el.getAttribute('data-b'))) / 2 + 'px'; });
+    blks.forEach(function (el) {
+      var top = yOf(+el.getAttribute('data-a')), h = yOf(+el.getAttribute('data-b')) - top - BLK_GAP;
+      el.style.top = top + 'px'; el.style.height = h + 'px'; el.style.setProperty('--h', h + 'px');
+    });
+    body.style.height = (y + SCORE_PAD) + 'px';
+  }
+  function fitScores() { app.querySelectorAll('.score-body[data-segs]').forEach(fitScore); }
+  var fitTimer;
+  window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitScores, 100); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScores);
 
   // One step, tap to mark done (greyed and struck through), tap again to undo
   function stepRow(o) {
@@ -436,7 +469,7 @@
   function fact(k, v) { return '<div class="fact"><span class="k">' + k + '</span><span>' + v + '</span></div>'; }
 
   /* Recipes overview: swatch grid, sticky filters, loads in batches as you scroll */
-  var CUISINES = [['indian', 'Indian'], ['thai', 'Thai'], ['italian', 'Italian'], ['jamaican', 'Jamaican']];
+  var CUISINES = [['indian', 'Indian'], ['thai', 'Thai'], ['italian', 'Italian'], ['jamaican', 'Jamaican'], ['mexican', 'Mexican']];
   var CATEGORIES = [['snack', 'Snack'], ['salad', 'Salad'], ['dessert', 'Dessert'], ['breakfast', 'Breakfast'], ['pasta', 'Pasta'], ['bread', 'Bread']];
   var PAGE = 12;
 
@@ -603,12 +636,7 @@
     });
   }
   function basketText() {
-    var lines = ['Shopping list'], seen = {};
-    state.basket.forEach(function (b) {
-      if (!seen[b.recipe]) { seen[b.recipe] = 1; lines.push('', (recipeById[b.recipe] || {}).name || b.recipe); }
-      lines.push('- ' + b.text);
-    });
-    return lines.join('\n');
+    return state.basket.map(function (b) { return '- ' + b.text; }).join('\n');
   }
 
   function pageRecipe(id, tab) {
@@ -866,11 +894,10 @@
     var need = neededIngredients(items).filter(function (e) { return e.key !== 'water' && !state.have.has(e.key); });
     return byAisle(need.map(function (e) { var l = shopLine(e); return { key: e.key, text: l.text, aisle: l.aisle }; }));
   }
+  // One "- item" per line, nothing else: pastes straight into a list in Notes
   function shoppingText(items) {
-    var groups = shoppingList(items);
-    var lines = ['Shopping list: ' + dinnerName()];
-    groups.forEach(function (g) {
-      lines.push('', g.aisle);
+    var lines = [];
+    shoppingList(items).forEach(function (g) {
       g.items.forEach(function (x) { lines.push('- ' + x.text); });
     });
     return lines.join('\n');
@@ -883,7 +910,7 @@
     }
     var count = groups.reduce(function (a, g) { return a + g.items.length; }, 0);
     return '<div class="row" style="margin-bottom:20px"><span class="muted">' + plural(count, 'item') + '</span><span class="spacer"></span>' +
-      '<button class="btn primary" data-act="copy-list">Copy for notes</button>' +
+      '<button class="btn primary" data-act="copy-list">Copy</button>' +
       (navigator.share ? '<button class="btn" data-act="share-list">Share…</button>' : '') + '</div>' +
       '<div class="checklist cols">' + groups.map(function (g) {
         return '<div class="aisle"><h3>' + g.aisle + '</h3>' + g.items.map(function (x) {
@@ -892,7 +919,7 @@
             '<span class="what"><span>' + esc(x.text) + '</span></span></label>';
         }).join('') + '</div>';
       }).join('') + '</div>' +
-      '<section class="section no-print"><h2>As text</h2><p class="muted small" style="margin:-8px 0 12px">Paste straight into Notes, Keep or a message.</p><div class="copy-box">' + esc(shoppingText(items)) + '</div></section>' +
+      '<section class="section no-print"><h2>As text</h2><p class="muted small" style="margin:-8px 0 12px">What <b>Copy</b> puts on your clipboard, ready to paste into a note.</p><div class="copy-box">' + esc(shoppingText(items)) + '</div></section>' +
       nextRow('have', 'cook', 'Cook');
   }
 
@@ -950,6 +977,7 @@
     if (page === 'recipes' && recipeById[arg]) document.title = recipeById[arg].name;
     else document.title = titles[page] || 'Hygge & Mums';
     if (keepScroll) window.scrollTo(0, y);
+    fitScores();
     renderPocket();
     watchFeed();
   }
@@ -1126,8 +1154,8 @@
 
   function fallbackCopy(text) {
     var ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; ta.style.fontSize = '16px'; // 16px: no zoom on iOS
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
     try { document.execCommand('copy'); } catch (err) { /* ignore */ }
     document.body.removeChild(ta);
   }
