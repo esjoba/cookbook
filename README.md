@@ -3,7 +3,7 @@
 A personal, online cookbook of the recipes worth making again. It does four jobs:
 
 1. **Inspire**: tell it what you have and what you feel like, and it suggests what to make.
-2. **Recipes**: every recipe in depth, with scalable ingredients, the method, why it works, and its own timeline.
+2. **Recipes**: every recipe in depth, with scalable ingredients, the method, why it works, and its own timeline. Menus are listed there too; the **Full menu** filter shows only them.
 3. **Plan dinner**: pick one or more dishes (or a whole menu) and get a *kitchen score*, one timeline across your
    board, oven, pans and resting spots where everything lands on the table at the same time.
 4. **Shopping list**: tick what you already have and copy the rest as a plain `- item` list, straight into your notes.

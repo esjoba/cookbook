@@ -470,16 +470,23 @@
 
   /* Recipes overview: swatch grid, sticky filters, loads in batches as you scroll */
   var CUISINES = [['indian', 'Indian'], ['thai', 'Thai'], ['italian', 'Italian'], ['jamaican', 'Jamaican'], ['mexican', 'Mexican']];
-  var CATEGORIES = [['snack', 'Snack'], ['salad', 'Salad'], ['dessert', 'Dessert'], ['breakfast', 'Breakfast'], ['pasta', 'Pasta'], ['bread', 'Bread']];
+  var CATEGORIES = [['snack', 'Snack'], ['salad', 'Salad'], ['dessert', 'Dessert'], ['breakfast', 'Breakfast'], ['pasta', 'Pasta'], ['bread', 'Bread'], ['menu', 'Full menu']];
   var PAGE = 12;
 
+  // Recipes and menus share the grid; a menu has `items` (its dishes)
+  function isMenu(x) { return !!x.items; }
+  function menuDishes(m) { return m.items.map(function (i) { return recipeById[i.id]; }); }
   function filteredRecipes() {
     var q = state.rf.q.trim().toLowerCase();
-    return C.recipes.filter(function (r) {
-      if (state.rf.cuisine.size && !state.rf.cuisine.has(r.cuisine)) return false;
-      if (state.rf.cat.size && !r.tags.some(function (t) { return state.rf.cat.has(t); })) return false;
+    return C.recipes.concat(C.menus).filter(function (r) {
+      var menu = isMenu(r), dishes = menu ? menuDishes(r) : [r];
+      // a menu counts as a cuisine when any of its dishes is
+      if (state.rf.cuisine.size && !dishes.some(function (d) { return state.rf.cuisine.has(d.cuisine); })) return false;
+      if (state.rf.cat.size && !(menu ? state.rf.cat.has('menu') : r.tags.some(function (t) { return state.rf.cat.has(t); }))) return false;
       if (!q) return true;
-      var text = [r.name, r.intro, r.cuisine || '', r.tags.join(' ')].concat(r.ingredients.map(function (i) { return (i.name || '') + ' ' + i.key; })).join(' ').toLowerCase();
+      var text = [r.name, r.intro, r.tags.join(' ')].concat(dishes.map(function (d) {
+        return [menu ? d.name : '', d.cuisine || ''].concat(d.ingredients.map(function (i) { return (i.name || '') + ' ' + i.key; })).join(' ');
+      })).join(' ').toLowerCase();
       return q.split(/\s+/).every(function (w) { return text.indexOf(w) >= 0; });
     }).sort(function (a, b) { return a.name.localeCompare(b.name); });
   }
@@ -497,20 +504,35 @@
       '<span class="swatch-time">' + (o.sub || fmtMin(recipeStats(r).total)) + '</span></div>' +
       action + '</div></article>';
   }
+  // A menu card: one stripe per dish in that dish's colour; Plan → goes straight to planning it
+  function menuSwatch(m, i) {
+    var dishes = menuDishes(m), href = '#/menu/' + m.id;
+    var planning = state.dinner.menuId === m.id;
+    return '<article class="swatch menu' + shapeAt(i) + '">' +
+      '<a class="swatch-fill menu-fill" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+      dishes.map(function (d) { return '<span style="--c:' + colorVar(d) + '"></span>'; }).join('') + '</a>' +
+      '<div class="swatch-foot"><div><a class="swatch-name" href="' + href + '">' + esc(m.name) + '</a>' +
+      '<span class="swatch-time">' + dishes.length + (dishes.length === 1 ? ' dish' : ' dishes') + ' · ' + fmtMin(scheduleFor(m.items).total) + '</span></div>' +
+      '<button class="swatch-add' + (planning ? ' on' : '') + '" data-act="cook-menu" data-id="' + m.id + '">' + (planning ? 'Planning →' : 'Plan →') + '</button></div></article>';
+  }
   function swatches(list, from, to) {
-    return list.slice(from, to).map(function (r, j) { return swatch(r, from + j); }).join('');
+    return list.slice(from, to).map(function (r, j) { return isMenu(r) ? menuSwatch(r, from + j) : swatch(r, from + j); }).join('');
   }
   function filterChips(group, items) {
     return items.map(function (c) {
       return '<button class="chip" data-act="rf" data-group="' + group + '" data-key="' + c[0] + '" aria-pressed="' + state.rf[group].has(c[0]) + '">' + c[1] + '</button>';
     }).join('');
   }
-  function resultLine(n) {
+  function resultLine(list) {
     var any = state.rf.cuisine.size || state.rf.cat.size || state.rf.q.trim();
-    return plural(n, 'recipe') + (any ? ' <button class="linkish" data-act="rf-clear">Clear filters</button>' : '');
+    var menus = list.filter(isMenu).length, recipes = list.length - menus;
+    var parts = [];
+    if (recipes || !menus) parts.push(plural(recipes, 'recipe'));
+    if (menus) parts.push(plural(menus, 'menu'));
+    return parts.join(' · ') + (any ? ' <button class="linkish" data-act="rf-clear">Clear filters</button>' : '');
   }
   function gridInner(list) {
-    if (!list.length) return '<p class="swatch-empty">No recipes match yet. Try another filter, or <button class="linkish" data-act="rf-clear">clear them</button>.</p>';
+    if (!list.length) return '<p class="swatch-empty">Nothing matches yet. Try another filter, or <button class="linkish" data-act="rf-clear">clear them</button>.</p>';
     return swatches(list, 0, state.shown);
   }
   function pageRecipes() {
@@ -523,14 +545,14 @@
       '<div class="filter-row"><div class="filter-group" aria-label="Cuisine">' + filterChips('cuisine', CUISINES) + '</div>' +
       '<span class="filter-sep" aria-hidden="true"></span>' +
       '<div class="filter-group" aria-label="Category">' + filterChips('cat', CATEGORIES) + '</div></div>' +
-      '<p class="result-line" id="result-line">' + resultLine(list.length) + '</p></div>' +
+      '<p class="result-line" id="result-line">' + resultLine(list) + '</p></div>' +
       '<div class="swatch-grid" id="feed">' + gridInner(list) + '</div><div class="sentinel" aria-hidden="true"></div>';
   }
   function refreshRecipes() {
     var list = filteredRecipes();
     state.shown = Math.min(PAGE, list.length);
     document.getElementById('feed').innerHTML = gridInner(list);
-    document.getElementById('result-line').innerHTML = resultLine(list.length);
+    document.getElementById('result-line').innerHTML = resultLine(list);
     app.querySelectorAll('[data-act="rf"]').forEach(function (b) {
       b.setAttribute('aria-pressed', state.rf[b.getAttribute('data-group')].has(b.getAttribute('data-key')));
     });
