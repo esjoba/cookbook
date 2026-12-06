@@ -24,7 +24,8 @@
     vessel     optional: steps sharing a vessel stay in the same pan
     duration   minutes
     hands      'full' (needs you), 'light' (check every few minutes), 'none' (runs on its own)
-    after      ids of steps that must finish first
+    after      ids of steps that must finish first; 'recipe-id:step-id' for a step in another dish
+               (only applies when both are in the same dinner)
     holds      minutes the result can wait before the next step / serving
 */
 window.COOKBOOK = {
@@ -234,7 +235,7 @@ window.COOKBOOK = {
     'burrito pancakes': { aisle: 'Pantry' },
     'cheddar': { aisle: 'Dairy & chilled' },
     'lettuce': { aisle: 'Produce' },
-    'cooked rice': { aisle: 'Pantry' },
+    'rice': { aisle: 'Pantry' },
     'avocados': { aisle: 'Produce', plural: 'avocados' },
     'black beans': { aisle: 'Pantry' },
     'chicken': { aisle: 'Meat & fish' },
@@ -297,7 +298,7 @@ window.COOKBOOK = {
     {
       id: 'burritos',
       name: 'Burritos',
-      intro: 'Slow-simmered refried beans, a fresh pico de gallo and smoky pan-fried chicken, rolled up with lime rice, cheddar, salad and avocado. Everyone builds their own.',
+      intro: 'Slow-simmered refried beans, a fresh pico de gallo and smoky pan-fried chicken, rolled up with lime rice, cheddar, salad and avocado, then toasted golden in the pan.',
       tags: ['burrito', 'mexican', 'sharing', 'weekend'],
       items: [
         { id: 'burrito-assembly', servings: 6 },
@@ -1757,22 +1758,26 @@ window.COOKBOOK = {
       servings: 6,
       yields: '6 burritos',
       tags: ['burrito', 'sharing'],
-      intro: 'The base for burrito night: warm pancakes, lime and coriander rice, cheddar, crisp salad and avocado. Set it all out next to the beans, pico de gallo and chicken.',
+      intro: 'The base for burrito night: warm pancakes, lime and coriander rice, cheddar, crisp salad and avocado. Filled with the beans, pico de gallo and chicken, rolled up and toasted in the pan.',
       ingredients: [
         { key: 'burrito pancakes', qty: 6, unit: '' },
         { key: 'cheddar', qty: 1, unit: 'block', name: 'cheddar cheese' },
         { key: 'lettuce', qty: 1, unit: 'head', name: 'iceberg or romaine lettuce' },
-        { key: 'cooked rice', qty: 2, unit: 'dl' },
+        { key: 'rice', qty: 1, unit: 'dl' },
+        { key: 'water', qty: 1.5, unit: 'dl', name: 'water for the rice' },
         { key: 'limes', qty: 0.5, unit: '', name: 'lime' },
         { key: 'fresh coriander', qty: null, name: 'chopped coriander' },
         { key: 'avocados', qty: 2, unit: '' }
       ],
       steps: [
-        { id: 'rice', title: 'Dress the rice', text: 'Stir juice of {limes} and {fresh coriander} into {cooked rice}.', equipment: 'board', duration: 3, hands: 'full', holds: 60 },
+        { id: 'rice-boil', title: 'Boil water', text: 'Bring {water} to the boil in a saucepan.', equipment: 'saucepan', duration: 4, hands: 'none' },
+        { id: 'rice-cook', title: 'Cook the rice', text: 'Add {rice}, turn down to a simmer and put the lid on. Time depends on the packet: ours takes 18 min.', equipment: 'saucepan', duration: 18, hands: 'none', after: ['rice-boil'] },
+        { id: 'rice', title: 'Dress the rice', text: 'Stir juice of {limes} and {fresh coriander} into the rice.', equipment: 'saucepan', duration: 2, hands: 'full', after: ['rice-cook'], holds: 60 },
         { id: 'cheese-salad', title: 'Cheese & salad', text: 'Grate {cheddar}. Shred {lettuce}.', equipment: 'board', duration: 6, hands: 'full', holds: 60 },
         { id: 'avocado', title: 'Slice avocado', text: 'Halve, stone and slice {avocados}.', equipment: 'board', duration: 3, hands: 'full', holds: 15 },
         { id: 'warm', title: 'Warm the pancakes', text: 'Dry pan, medium heat, about 20 s per side. Keep {burrito pancakes} warm under a tea towel.', equipment: 'pan', duration: 5, hands: 'light', holds: 10 },
-        { id: 'serve', title: 'Set out & roll', text: 'Set out the pancakes with rice, beans, chicken, cheese, salad, avocado and pico de gallo. Fill down the middle, fold in the sides and roll.', equipment: 'board', duration: 2, hands: 'full', after: ['rice', 'cheese-salad', 'avocado', 'warm'] }
+        { id: 'roll', title: 'Fill & roll', text: 'Fill each pancake down the middle with rice, beans, chicken, cheese, salad, avocado and pico de gallo. Fold in the sides and roll up tightly.', equipment: 'board', duration: 6, hands: 'full', after: ['rice', 'cheese-salad', 'avocado', 'warm', 'refried-beans:season', 'pico-de-gallo:mix', 'mexi-chicken:fry'] },
+        { id: 'toast', title: 'Toast the burritos', text: 'Medium heat, seam side down first so they stay closed. 2–3 min per side until golden. In batches if the pan is full.', equipment: 'pan', duration: 12, hands: 'light', after: ['roll'] }
       ]
     },
 
