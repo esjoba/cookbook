@@ -438,7 +438,7 @@ main.bleed { max-width: none; padding: 0; }
 .free-label { position: absolute; left: calc(var(--axis) + 8px); transform: translateY(-50%); font-size: 0.78rem; color: var(--ink-2); background: var(--surface); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); z-index: 2; pointer-events: none; }
 
 .blk {
-  position: absolute; left: 5px; right: 5px; border-radius: 4px; padding: 5px 8px; overflow: hidden;
+  position: absolute; left: 5px; right: 5px; border-radius: 4px; padding: 8px; overflow: hidden; overflow-wrap: anywhere;
   text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; font-size: 0.78rem; line-height: 1.35;
   background: color-mix(in srgb, var(--c) 22%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--c) 75%, var(--surface));
@@ -447,7 +447,9 @@ main.bleed { max-width: none; padding: 0; }
 .blk.light { background: color-mix(in srgb, var(--c) 9%, var(--surface)); }
 .blk.none { background: transparent; border-style: dashed; }
 .blk > * { flex-shrink: 0; }
-.blk b { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blk b { font-weight: 600; display: block; }
+/* fitScore() measures each block at its natural height, then makes the timeline tall enough for it */
+.score-body.measuring .blk { height: auto !important; }
 .blk .txt { color: var(--ink-2); }
 .blk .meta { color: var(--muted); font-size: 0.72rem; }
 .blk { z-index: 1; }

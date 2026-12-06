@@ -6,7 +6,7 @@ A personal, online cookbook of the recipes worth making again. It does four jobs
 2. **Recipes**: every recipe in depth, with scalable ingredients, the method, why it works, and its own timeline.
 3. **Plan dinner**: pick one or more dishes (or a whole menu) and get a *kitchen score*, one timeline across your
    board, oven, pans and resting spots where everything lands on the table at the same time.
-4. **Shopping list**: tick what you already have and copy the rest, grouped by aisle, straight into your notes.
+4. **Shopping list**: tick what you already have and copy the rest as a plain `- item` list, straight into your notes.
 
 The main path: search **"pita"**, open **Pita night**, press **Plan this dinner**. Tick what you have, copy the
 shopping list, then cook from the score and the step-by-step list.
