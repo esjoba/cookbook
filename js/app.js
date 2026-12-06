@@ -33,7 +33,8 @@
     pocketTab: 'ing',                  // 'ing' (this recipe) | 'shop' (shopping list)
     soloDone: new Set(store.get('soloDone', [])),   // steps ticked on a single recipe
     insp: { types: new Set(), ings: new Set(), no: new Set(), q: '', pick: null }, // Inspire
-    servings: {}
+    servings: {},
+    textSize: store.get('textSize', 's')  // 's' | 'm' | 'l', for reading at arm's length
   };
   state.dinner.items = state.dinner.items.filter(function (i) { return recipeById[i.id]; });
   if (!state.dinner.people) state.dinner.people = commonServings(state.dinner.items) || 4;
@@ -300,11 +301,14 @@
     var recipes = [];
     sched.steps.forEach(function (s) { if (recipes.indexOf(s.recipe) < 0) recipes.push(s.recipe); });
 
-    return '<div class="score-wrap"><div class="score" style="--lanes:' + sched.lanes.length + '">' +
-      '<div class="score-head"><div></div>' + heads + '</div>' +
+    // The lane names sit in their own strip, pinned under the site header while you scroll down;
+    // it follows the chart when that scrolls sideways (see syncScoreHead).
+    return '<div class="score-box" style="--lanes:' + sched.lanes.length + '">' +
+      '<div class="score-sticky"><div class="score"><div class="score-head"><div></div>' + heads + '</div></div></div>' +
+      '<div class="score-wrap"><div class="score">' +
       '<div class="score-body" data-segs="' + JSON.stringify(segs) + '">' +
       '<div class="axis">' + axis + '</div>' + cols + rules + bands +
-      '</div></div></div>' +
+      '</div></div></div></div>' +
       '<div class="legend">' +
       (recipes.length > 1 ? recipes.map(function (r) { return '<span><i class="dot" style="--c:' + colorVar(r) + '"></i>' + esc(r.name) + '</span>'; }).join('') : '') +
       '<span><i class="sw full"></i>Needs your hands</span>' +
@@ -350,10 +354,59 @@
     });
     body.style.height = (y + SCORE_PAD) + 'px';
   }
-  function fitScores() { app.querySelectorAll('.score-body[data-segs]').forEach(fitScore); }
+  function fitScores() {
+    app.querySelectorAll('.score-body[data-segs]').forEach(fitScore);
+    app.querySelectorAll('.score-wrap').forEach(syncScoreHead);
+  }
   var fitTimer;
   window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitScores, 100); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScores);
+
+  function syncScoreHead(wrap) {
+    var head = wrap.parentNode.querySelector('.score-sticky .score');
+    if (head) head.style.transform = 'translateX(' + (-wrap.scrollLeft) + 'px)';
+  }
+  app.addEventListener('scroll', function (e) {
+    if (e.target.classList && e.target.classList.contains('score-wrap')) syncScoreHead(e.target);
+  }, true);
+
+  /* Cooking tools: text size and keep the screen awake ------------------ */
+  var TEXT_SIZES = [['s', 'Small text', 13], ['m', 'Medium text', 16], ['l', 'Large text', 19]];
+  function applyTextSize() { document.documentElement.setAttribute('data-text', state.textSize); }
+  var wake = { on: false, lock: null };
+  function canWake() { return 'wakeLock' in navigator; }
+  function requestWake(quiet) {
+    navigator.wakeLock.request('screen').then(function (lock) {
+      wake.lock = lock;
+      lock.addEventListener('release', function () { if (wake.lock === lock) wake.lock = null; });
+    }, function () {
+      wake.on = false; syncCookTools();
+      if (!quiet) toast('This browser won\'t keep the screen on');
+    });
+  }
+  function setWake(on) {
+    wake.on = on;
+    if (on) requestWake(false);
+    else if (wake.lock) { wake.lock.release(); wake.lock = null; }
+    syncCookTools();
+  }
+  // the browser drops the lock when you switch away; take it again on return
+  document.addEventListener('visibilitychange', function () {
+    if (wake.on && !wake.lock && document.visibilityState === 'visible') requestWake(true);
+  });
+  function cookTools() {
+    return '<div class="cook-tools no-print">' +
+      '<div class="seg" role="group" aria-label="Text size">' + TEXT_SIZES.map(function (t) {
+        return '<button type="button" data-act="text-size" data-key="' + t[0] + '" aria-label="' + t[1] + '" aria-pressed="' + (state.textSize === t[0]) + '">' +
+          '<span style="font-size:' + t[2] + 'px">A</span></button>';
+      }).join('') + '</div>' +
+      (canWake() ? '<button type="button" class="switch" data-act="wake" role="switch" aria-checked="' + wake.on + '"><span class="track" aria-hidden="true"></span>Keep screen on</button>' : '') +
+      '</div>';
+  }
+  function syncCookTools() {
+    app.querySelectorAll('[data-act="wake"]').forEach(function (b) { b.setAttribute('aria-checked', wake.on); });
+    app.querySelectorAll('[data-act="text-size"]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-key') === state.textSize); });
+  }
 
   // One step, tap to mark done (greyed and struck through), tap again to undo
   function stepRow(o) {
@@ -699,7 +752,7 @@
         '<ul class="ingredients">' + ingredientRows(r, f, true) + '</ul>';
     }
 
-    return '<header class="page-head"><h1>' + esc(r.name) + '</h1></header>' + tabs +
+    return '<header class="page-head"><h1>' + esc(r.name) + '</h1></header>' + tabs + cookTools() +
       '<div class="tab-body">' + body + '</div>' + sourceBlock(r);
   }
 
@@ -959,7 +1012,7 @@
       '<div class="stat"><div class="k" style="margin-bottom:6px">Dinner at</div><input class="time-input" type="time" id="dinner-at" value="' + esc(state.dinnerAt) + '"></div>' +
       stat(startClock == null ? fmtMin(sched.total) : clock(startClock, 0), startClock == null ? 'Start to table' : 'Start cooking') +
       stat(fmtMin(sched.handsOn), 'Hands-on') +
-      '<span class="spacer"></span><button class="btn ghost small" data-act="print">Print</button></div>' +
+      '<span class="spacer"></span>' + cookTools() + '<button class="btn ghost small" data-act="print">Print</button></div>' +
       '<section><h2 style="margin-bottom:6px">Kitchen score</h2><p class="muted small" style="margin-bottom:14px">Every lane is a piece of kitchen kit. Read top to bottom. Tap a block for the whole step.</p>' +
       renderScore(sched, startClock, state.done) + '</section>' +
       '<section class="section" style="margin-top:28px"><div class="row" style="margin-bottom:14px"><h2>Step by step</h2><span class="spacer"></span>' +
@@ -1069,6 +1122,10 @@
     var act = el.getAttribute('data-act'), id = el.getAttribute('data-id'), key = el.getAttribute('data-key');
 
     switch (act) {
+      case 'text-size':
+        state.textSize = key; store.set('textSize', key); applyTextSize(); syncCookTools(); fitScores(); break;
+      case 'wake':
+        setWake(!wake.on); break;
       case 'add':
       case 'remove':
         if (act === 'add') { addToDinner(id); toast(recipeById[id].name + ' added to dinner'); } else removeFromDinner(id);
@@ -1182,5 +1239,6 @@
     document.body.removeChild(ta);
   }
 
+  applyTextSize();
   render(false);
 })();
